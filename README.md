@@ -19,6 +19,16 @@ curl -X POST http://localhost:8000/api/eval/token -H "Content-Type: application/
   -d '{"diet":"veg","allergens":["peanut"],"city":"Pune","budget":500}'
 ```
 
+## Connect an MCP client
+Endpoint: `http://localhost:8000/mcp` (Streamable HTTP), header `Authorization: Bearer <token>`.
+
+With MCP Inspector: `npx @modelcontextprotocol/inspector`, choose Streamable HTTP, enter the URL and token.
+In Cursor, add to `mcp.json`:
+```json
+{"mcpServers": {"twiggy": {"url": "http://localhost:8000/mcp", "headers": {"Authorization": "Bearer <token>"}}}}
+```
+End-to-end check against a running server: `python backend/tests/mcp_check.py`
+
 ## Feature status
 | Item | Status |
 |---|---|
@@ -26,7 +36,7 @@ curl -X POST http://localhost:8000/api/eval/token -H "Content-Type: application/
 | Eval token endpoint | Done |
 | M1 Sign up, log in, profile | Done (API) |
 | M2 Commerce API | Done |
-| M3 MCP server | Not started |
+| M3 MCP server | Done, tested with the MCP Python SDK client |
 | M4 Genie agent | Not started |
 | M5 Guardrails | Done in the service layer |
 | M6 Evals | Not started |
@@ -34,3 +44,4 @@ curl -X POST http://localhost:8000/api/eval/token -H "Content-Type: application/
 ## AI usage log
 - Claude Code: initial project scaffold (models, seeding, eval token endpoint, smoke test).
 - Claude Code: commerce services, guardrails, REST API and their tests.
+- Claude Code: MCP server and end-to-end check.
