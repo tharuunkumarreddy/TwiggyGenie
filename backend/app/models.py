@@ -58,3 +58,33 @@ class Token(Base):
     token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     created_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class CartItem(Base):
+    __tablename__ = "cart_items"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    dish_id: Mapped[str] = mapped_column(ForeignKey("dishes.id"), primary_key=True)
+    quantity: Mapped[int]
+
+
+class Preview(Base):
+    """A confirmation id: tied to one user and one exact cart, expires, single use."""
+    __tablename__ = "previews"
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    cart_hash: Mapped[str] = mapped_column(String(64))
+    expires_at: Mapped[float]  # unix time
+    used: Mapped[bool] = mapped_column(default=False)
+
+
+class Order(Base):
+    __tablename__ = "orders"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    restaurant_id: Mapped[str] = mapped_column(ForeignKey("restaurants.id"))
+    items: Mapped[list] = mapped_column(JSON)
+    total: Mapped[int]
+    address: Mapped[str]
+    eta_minutes: Mapped[int]
+    placed_at: Mapped[float]  # unix time
+    cancelled: Mapped[bool] = mapped_column(default=False)

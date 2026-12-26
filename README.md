@@ -24,12 +24,13 @@ curl -X POST http://localhost:8000/api/eval/token -H "Content-Type: application/
 |---|---|
 | Dataset seeding | Done |
 | Eval token endpoint | Done |
-| M1 Sign up, log in, profile | Partial (users and tokens only) |
-| M2 Commerce API | Not started |
+| M1 Sign up, log in, profile | Done (API) |
+| M2 Commerce API | Done |
 | M3 MCP server | Not started |
 | M4 Genie agent | Not started |
-| M5 Guardrails | Not started |
+| M5 Guardrails | Done in the service layer |
 | M6 Evals | Not started |
 
 ## AI usage log
 - Claude Code: initial project scaffold (models, seeding, eval token endpoint, smoke test).
+- Claude Code: commerce services, guardrails, REST API and their tests.

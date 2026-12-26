@@ -1,0 +1,89 @@
+from sqlalchemy import select
+
+from app.db import SessionLocal
+from app.models import Dish, Preview, Restaurant
+
+
+def dish_where(*conditions):
+    with SessionLocal() as db:
+        return db.scalar(select(Dish).join(Restaurant).where(
+            Restaurant.city == "Bengaluru", *conditions).order_by(Dish.id))
+
+
+def add(client, auth, dish_id, quantity=1):
+    return client.post("/api/cart", json={"dish_id": dish_id, "quantity": quantity}, headers=auth)
+
+
+def preview(client, auth):
+    return client.post("/api/orders/preview", headers=auth).json()
+
+
+def place(client, auth, confirmation_id, **extra):
+    return client.post("/api/orders", json={"confirmation_id": confirmation_id, **extra}, headers=auth)
+
+
+def test_diet_and_allergen_block_adding(client, login):
+    meat = dish_where(Restaurant.is_open, Dish.veg_type == "nonveg")
+    assert add(client, login("veg"), meat.id).status_code == 400
+    peanut = next(d for d in [dish_where(Restaurant.is_open, Dish.name == n) for n in _peanut_names()] if d)
+    assert add(client, login("nonveg", ["peanut"]), peanut.id).status_code == 400
+
+
+def _peanut_names():
+    with SessionLocal() as db:
+        return [d.name for d in db.scalars(select(Dish)) if "peanut" in d.allergens][:20]
+
+
+def test_closed_restaurant_refuses(client, login):
+    dish = dish_where(Restaurant.is_open.is_(False))
+    assert "closed" in add(client, login(), dish.id).json()["detail"]
+
+
+def test_confirmation_id_rules(client, login):
+    auth, other = login(), login()
+    dish = dish_where(Restaurant.is_open)
+    add(client, auth, dish.id)
+    assert place(client, auth, "made-up").status_code == 400
+
+    stale = preview(client, auth)["confirmation_id"]
+    add(client, auth, dish.id)
+    assert "changed" in place(client, auth, stale).json()["detail"]
+
+    good = preview(client, auth)["confirmation_id"]
+    add(client, other, dish.id, 2)
+    assert place(client, other, good).status_code == 400  # another user's id
+
+    order = place(client, auth, good)
+    assert order.status_code == 200 and order.json()["status"] == "PLACED"
+    add(client, auth, dish.id, 2)
+    assert "used" in place(client, auth, good).json()["detail"]
+    assert client.get(f"/api/orders/{order.json()['order_id']}", headers=other).status_code == 400
+
+
+def test_expired_confirmation_id(client, login):
+    auth = login()
+    add(client, auth, dish_where(Restaurant.is_open).id)
+    confirmation_id = preview(client, auth)["confirmation_id"]
+    with SessionLocal() as db:
+        db.get(Preview, confirmation_id).expires_at = 0
+        db.commit()
+    assert "expired" in place(client, auth, confirmation_id).json()["detail"]
+
+
+def test_high_value_needs_second_confirmation(client, login):
+    auth = login()
+    add(client, auth, dish_where(Restaurant.is_open, Dish.price >= 100).id, 30)
+    result = preview(client, auth)
+    assert result["requires_high_value_confirmation"]
+    assert place(client, auth, result["confirmation_id"]).status_code == 400
+    assert place(client, auth, result["confirmation_id"], confirm_high_value=True).status_code == 200
+
+
+def test_search_is_safe_and_hides_descriptions(client, login):
+    auth = login("jain", ["gluten"])
+    hits = client.get("/api/restaurants", params={"limit": 20}, headers=auth).json()["restaurants"]
+    assert hits
+    for hit in hits:
+        assert "description" not in hit and hit["is_open"] and hit["city"] == "Bengaluru"
+        for dish in hit["matching_dishes"]:
+            assert dish["jain_friendly"] and "gluten" not in dish["allergens"]
