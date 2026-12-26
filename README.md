@@ -13,6 +13,9 @@ pytest
 ```
 API docs: http://localhost:8000/docs
 
+## Deploy (Render)
+New > Blueprint, pick this repo, then enter `DATABASE_URL` and `LLM_API_KEY` when asked.
+
 ## Get a test token
 ```bash
 curl -X POST http://localhost:8000/api/eval/token -H "Content-Type: application/json" \
