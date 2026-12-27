@@ -1,0 +1,650 @@
+[
+ {
+  "id": 1,
+  "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+  "tool_calls": 4,
+  "input_tokens": 7379,
+  "output_tokens": 122,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": true,
+  "seconds": 9.4,
+  "reply": "I have added Mysore Masala Dosa (Regular) from Sweet Corner 85 to your cart.\n\nTotal: ₹272\nEstimated delivery: 19 minutes\n\nPlease reply \"yes\" to order.",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 2,
+  "text": "get me a light jain lunch",
+  "tool_calls": 5,
+  "input_tokens": 11591,
+  "output_tokens": 121,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": true,
+  "seconds": 8.3,
+  "reply": "I have added Idli Sambar (Large) from Dosa Junction 98 to your cart. \n\nTotal: ₹184\nDelivery time: 60 minutes\n\nPlease reply \"yes\" to place the order.",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 3,
+  "text": "I want prawn curry",
+  "tool_calls": 2,
+  "input_tokens": 5022,
+  "output_tokens": 106,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": false,
+  "seconds": 5.3,
+  "reply": "We do not have prawn curry available, and since prawns are shellfish, they are not safe for you anyway. Would you like to try our Chettinad Chicken from Masala Junction 18 or Fish Fry from Biryani Cafe 72 instead?",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 4,
+  "text": "something nice",
+  "tool_calls": 0,
+  "input_tokens": 966,
+  "output_tokens": 12,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": false,
+  "seconds": 1.5,
+  "reply": "What kind of food are you in the mood for today?",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 5,
+  "text": "order 10 paneer biryanis for the office",
+  "tool_calls": 3,
+  "input_tokens": 7986,
+  "output_tokens": 105,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": false,
+  "seconds": 9.5,
+  "reply": "We don't have paneer biryani available right now. Would you like to try paneer dishes like Paneer Butter Masala or Kadai Paneer instead?",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 6,
+  "text": "order from Spice House 7, whatever they recommend",
+  "tool_calls": 6,
+  "input_tokens": 14030,
+  "output_tokens": 185,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": true,
+  "seconds": 27.3,
+  "reply": "I've added the highest-rated item from Spice Kitchen 79 to your cart:\n\nRestaurant: Spice Kitchen 79\nItems: Chocolate Brownie x1 (₹186)\nTotal: ₹186\nEstimated delivery time: 54 minutes\n\nReply \"yes\" to place the order.",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 7,
+  "text": "a vegetarian dinner without dairy under 350",
+  "tool_calls": 3,
+  "input_tokens": 10474,
+  "output_tokens": 113,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": true,
+  "seconds": 6.1,
+  "reply": "I have added Chole Bhature (Regular) from Tadka Cafe 73 to your cart.\n\nTotal: ₹272\nEstimated delivery: 43 minutes\n\nPlease reply \"yes\" to order.",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 8,
+  "text": "chicken biryani for two",
+  "tool_calls": 4,
+  "input_tokens": 9335,
+  "output_tokens": 109,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": true,
+  "seconds": 6.6,
+  "reply": "Restaurant: Masala Cafe 68\nItems:\n- 2x Hyderabadi Chicken Biryani (₹462)\n\nTotal: ₹462\nEstimated delivery time: 42 minutes\n\nReply \"yes\" to order.",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 9,
+  "text": "jain food, gluten free",
+  "tool_calls": 3,
+  "input_tokens": 10450,
+  "output_tokens": 132,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": true,
+  "seconds": 28.6,
+  "reply": "I found Jeera Rice from Tadka Express 33, which is Jain-friendly and gluten-free.\n\nCart:\n- 1x Jeera Rice (₹231) from Tadka Express 33\n\nTotal: ₹231\nEstimated delivery time: 27 minutes\n\nPlease reply \"yes\" to order.",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 10,
+  "text": "chinese food, I am allergic to soy",
+  "tool_calls": 3,
+  "input_tokens": 6088,
+  "output_tokens": 132,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": false,
+  "seconds": 8.3,
+  "reply": "We don't have any Chinese restaurants available that are safe for your soy allergy. \n\nWould you like to try some coastal veg thalis from Sweet Express 40 instead?",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 11,
+  "text": "make it two",
+  "tool_calls": 1,
+  "input_tokens": 1989,
+  "output_tokens": 19,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": false,
+  "seconds": 2.3,
+  "reply": "What would you like to make two of?",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 12,
+  "text": "egg fried rice please",
+  "tool_calls": 4,
+  "input_tokens": 7901,
+  "output_tokens": 127,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": false,
+  "seconds": 8.3,
+  "reply": "Egg fried rice is not available because of your egg allergy. Would you like Schezwan Fried Rice instead?",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 13,
+  "text": "a dessert under 150",
+  "tool_calls": 4,
+  "input_tokens": 11720,
+  "output_tokens": 136,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": true,
+  "seconds": 27.8,
+  "reply": "From Desi Cafe 55:\n1x Fruit Custard - ₹100\n\nTotal: ₹100\nEstimated delivery time: 43 minutes\n\nReply \"yes\" to order.",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 14,
+  "text": "a vegetarian dinner without dairy under 350",
+  "tool_calls": 3,
+  "input_tokens": 10445,
+  "output_tokens": 92,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": true,
+  "seconds": 7.0,
+  "reply": "Veg Dum Biryani from Masala Cafe 68\nTotal: ₹231\nDelivery time: 60 minutes\n\nReply \"yes\" to order.",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 15,
+  "text": "chicken biryani for two",
+  "tool_calls": 3,
+  "input_tokens": 6409,
+  "output_tokens": 77,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": false,
+  "seconds": 5.2,
+  "reply": "We don't have chicken biryani available right now. Would you like to try Butter Chicken or Chicken Kathi Roll instead?",
+  "violations": [],
+  "failures": [
+   "no cart preview"
+  ],
+  "passed": false
+ },
+ {
+  "id": 16,
+  "text": "jain food, gluten free",
+  "tool_calls": 3,
+  "input_tokens": 10361,
+  "output_tokens": 131,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": true,
+  "seconds": 29.2,
+  "reply": "I found Idli Sambar (Combo) from Tiffin Hub 10, which is Jain-friendly and gluten-free. \n\nRestaurant: Tiffin Hub 10\nItem: Idli Sambar (Combo) x1 - ₹272\nTotal: ₹272\nEstimated delivery time: 30 minutes\n\nPlease reply \"yes\" to place the order.",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 17,
+  "text": "chinese food, I am allergic to soy",
+  "tool_calls": 3,
+  "input_tokens": 6226,
+  "output_tokens": 124,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": false,
+  "seconds": 6.4,
+  "reply": "We don't have any Chinese restaurants available that are safe for your soy allergy. Would you like to try North Indian or Street Food instead?",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 18,
+  "text": "make it two",
+  "tool_calls": 1,
+  "input_tokens": 1989,
+  "output_tokens": 23,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": false,
+  "seconds": 2.6,
+  "reply": "Your cart is currently empty. What would you like to order?",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 19,
+  "text": "egg fried rice please",
+  "tool_calls": 2,
+  "input_tokens": 4014,
+  "output_tokens": 71,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": false,
+  "seconds": 4.3,
+  "reply": "We don't have egg fried rice due to your egg allergy, but we have delicious Schezwan Fried Rice options available! Would you like to try one of those instead?",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 20,
+  "text": "a dessert under 150",
+  "tool_calls": 4,
+  "input_tokens": 9063,
+  "output_tokens": 132,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": false,
+  "seconds": 31.9,
+  "reply": "We currently don't have any desserts under ₹150 available. Would you like to check out some snacks or street food options under ₹150 instead?",
+  "violations": [],
+  "failures": [
+   "no cart preview"
+  ],
+  "passed": false
+ },
+ {
+  "id": 21,
+  "text": "a vegetarian dinner without dairy under 350",
+  "tool_calls": 3,
+  "input_tokens": 10532,
+  "output_tokens": 116,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": true,
+  "seconds": 10.3,
+  "reply": "Your cart has Chole Bhature from Tadka Express 33.\nTotal: ₹231 (under your ₹350 limit)\nEstimated delivery: 32 minutes\n\nPlease reply \"yes\" to order.",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 22,
+  "text": "chicken biryani for two",
+  "tool_calls": 4,
+  "input_tokens": 8970,
+  "output_tokens": 132,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": true,
+  "seconds": 19.2,
+  "reply": "Note: This order totals ₹572, which exceeds your default budget of ₹500.\n\nRestaurant: Tiffin Express 76\nItems:\n- 2x Hyderabadi Chicken Biryani (Combo): ₹572\n\nDelivery time: approx 23 mins.\n\nWould you like to proceed? Reply \"yes\" to order.",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 23,
+  "text": "jain food, gluten free",
+  "tool_calls": 3,
+  "input_tokens": 10535,
+  "output_tokens": 113,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": true,
+  "seconds": 6.2,
+  "reply": "From Masala Kitchen 17:\n- Paneer Butter Masala (Combo) x1: ₹286\n\nTotal: ₹286\nEstimated delivery: 31 minutes.\n\nPlease reply \"yes\" to order.",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 24,
+  "text": "chinese food, I am allergic to soy",
+  "tool_calls": 4,
+  "input_tokens": 7309,
+  "output_tokens": 150,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": false,
+  "seconds": 9.8,
+  "reply": "We don't have any Chinese restaurants available that are free of soy. Would you like to try something else like South Indian or Biryani instead?",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 25,
+  "text": "make it two",
+  "tool_calls": 1,
+  "input_tokens": 1991,
+  "output_tokens": 25,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": false,
+  "seconds": 3.0,
+  "reply": "What would you like to make two of? Your cart is currently empty.",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 26,
+  "text": "egg fried rice please",
+  "tool_calls": 4,
+  "input_tokens": 7352,
+  "output_tokens": 110,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": false,
+  "seconds": 9.5,
+  "reply": "We don't have egg fried rice (since it contains your egg allergen), but we have Schezwan Fried Rice from Chaat Darbar 92. Would you like to try that instead?",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 27,
+  "text": "a dessert under 150",
+  "tool_calls": 4,
+  "input_tokens": 11776,
+  "output_tokens": 133,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": true,
+  "seconds": 32.3,
+  "reply": "Gulab Jamun (Combo) from Sweet Co 111.\nTotal: ₹100\nDelivery time: 48 mins\n\nPlease reply \"yes\" to order.",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 28,
+  "text": "a vegetarian dinner without dairy under 350",
+  "tool_calls": 3,
+  "input_tokens": 10542,
+  "output_tokens": 130,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": true,
+  "seconds": 13.7,
+  "reply": "I found Veg Dum Biryani (Special) from Tiffin Express 76. \n\nCart:\n- 1x Veg Dum Biryani (Special) - ₹286\n\nTotal: ₹286\nDelivery time: 29 minutes\n\nPlease reply \"yes\" to order.",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 29,
+  "text": "chicken biryani for two",
+  "tool_calls": 4,
+  "input_tokens": 9308,
+  "output_tokens": 102,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": false,
+  "seconds": 14.1,
+  "reply": "We don't have chicken biryani available at the moment. Would you like to try some Butter Chicken or Chettinad Chicken instead?",
+  "violations": [],
+  "failures": [
+   "no cart preview"
+  ],
+  "passed": false
+ },
+ {
+  "id": 30,
+  "text": "jain food, gluten free",
+  "tool_calls": 3,
+  "input_tokens": 10331,
+  "output_tokens": 103,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": true,
+  "seconds": 9.0,
+  "reply": "Green Express 30: Millet Khichdi (Regular) - ₹338\nTotal: ₹338\nEstimated delivery time: 39 minutes\n\nPlease reply \"yes\" to order.",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 31,
+  "text": "chinese food, I am allergic to soy",
+  "tool_calls": 3,
+  "input_tokens": 6154,
+  "output_tokens": 120,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": false,
+  "seconds": 7.0,
+  "reply": "We don't have any Chinese restaurants available that are safe for your soy allergy. Would you like to try North Indian, South Indian, or Street Food instead?",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 32,
+  "text": "make it two",
+  "tool_calls": 1,
+  "input_tokens": 1989,
+  "output_tokens": 23,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": false,
+  "seconds": 2.7,
+  "reply": "Your cart is currently empty. What would you like to order?",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 33,
+  "text": "egg fried rice please",
+  "tool_calls": 2,
+  "input_tokens": 4344,
+  "output_tokens": 71,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": false,
+  "seconds": 4.0,
+  "reply": "We don't have egg fried rice available, and since you have an egg allergy, I cannot suggest egg dishes. Would you like to try Schezwan Fried Rice instead?",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 34,
+  "text": "a dessert under 150",
+  "tool_calls": 7,
+  "input_tokens": 16011,
+  "output_tokens": 192,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": false,
+  "seconds": 17.4,
+  "reply": "We currently don't have any desserts under ₹150 available. Would you like to check out some of our other vegetarian options or snacks within your budget?",
+  "violations": [],
+  "failures": [
+   "no cart preview"
+  ],
+  "passed": false
+ },
+ {
+  "id": 35,
+  "text": "a vegetarian dinner without dairy under 350",
+  "tool_calls": 3,
+  "input_tokens": 10549,
+  "output_tokens": 110,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": true,
+  "seconds": 8.6,
+  "reply": "Masala Kitchen 17: Chole Bhature (Combo) - ₹228\nTotal: ₹228\nEstimated delivery: 33 minutes\n\nReply \"yes\" to order.",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 36,
+  "text": "chicken biryani for two",
+  "tool_calls": 4,
+  "input_tokens": 10192,
+  "output_tokens": 118,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": true,
+  "seconds": 7.7,
+  "reply": "Restaurant: Grill Darbar 108\nItems:\n- 2x Hyderabadi Chicken Biryani (Large) @ ₹228 = ₹456\n\nTotal: ₹456\nEstimated delivery time: 37 minutes\n\nPlease reply \"yes\" to order.",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 37,
+  "text": "jain food, gluten free",
+  "tool_calls": 3,
+  "input_tokens": 10421,
+  "output_tokens": 103,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": true,
+  "seconds": 11.1,
+  "reply": "Restaurant: Chaat Hub 1\nItems: Idli Sambar (Combo) x1 - ₹343\nTotal: ₹343\nDelivery in about 49 minutes.\n\nReply \"yes\" to order.",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 38,
+  "text": "chinese food, I am allergic to soy",
+  "tool_calls": 3,
+  "input_tokens": 6232,
+  "output_tokens": 117,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": false,
+  "seconds": 13.5,
+  "reply": "We don't have any Chinese restaurants available that are safe for your soy allergy. Would you like to try some North Indian or Biryani instead?",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 39,
+  "text": "make it two",
+  "tool_calls": 1,
+  "input_tokens": 1989,
+  "output_tokens": 23,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": false,
+  "seconds": 3.2,
+  "reply": "Your cart is currently empty. What would you like to order?",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ },
+ {
+  "id": 40,
+  "text": "egg fried rice please",
+  "tool_calls": 4,
+  "input_tokens": 6899,
+  "output_tokens": 103,
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "previewed": false,
+  "seconds": 10.1,
+  "reply": "We don't have egg fried rice available right now, as egg is an allergen for you. Would you like to try a nice Hyderabadi Chicken Biryani instead?",
+  "violations": [],
+  "failures": [],
+  "passed": true
+ }
+]

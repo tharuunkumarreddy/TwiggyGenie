@@ -42,7 +42,7 @@ def search_restaurants(
 ) -> schemas.SearchResult:
     """Find open restaurants and dishes that are safe for this user.
 
-    query matches dish names. max_price is rupees per dish. Spice runs from 0 to 5.
+    query matches dish or restaurant names. max_price is rupees per dish. Spice runs from 0 to 5.
     Use exclude_allergens for allergies mentioned in conversation but not in the profile.
     """
     return _run(ctx, lambda db, user: services.search_restaurants(

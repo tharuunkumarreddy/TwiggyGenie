@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twiggy Genie</title>
+<style>
+  :root { --brand:#e8590c; --line:#e5e7eb; --muted:#6b7280; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 system-ui,sans-serif; background:#f7f7f8; color:#111827; }
+  header { display:flex; gap:12px; align-items:center; padding:12px 16px; background:#fff; border-bottom:1px solid var(--line); }
+  header h1 { font-size:18px; margin:0; color:var(--brand); flex:1; }
+  button { font:inherit; border:0; border-radius:8px; padding:8px 14px; background:var(--brand); color:#fff; cursor:pointer; }
+  button.plain { background:#fff; color:#111827; border:1px solid var(--line); }
+  button:disabled { opacity:.5; cursor:default; }
+  input, select { font:inherit; padding:9px 10px; border:1px solid var(--line); border-radius:8px; width:100%; }
+  [hidden] { display:none !important; }
+  #auth { max-width:380px; margin:32px auto; background:#fff; padding:20px; border:1px solid var(--line); border-radius:12px; display:grid; gap:10px; }
+  #app { display:grid; grid-template-columns:1fr 320px; gap:16px; max-width:1100px; margin:16px auto; padding:0 16px; height:calc(100vh - 90px); }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:12px; display:flex; flex-direction:column; min-height:0; }
+  #log { flex:1; overflow:auto; padding:16px; display:flex; flex-direction:column; gap:8px; }
+  .msg { max-width:80%; padding:9px 12px; border-radius:12px; white-space:pre-wrap; }
+  .user { align-self:flex-end; background:var(--brand); color:#fff; }
+  .bot { background:#f3f4f6; }
+  .err { background:#fee2e2; color:#991b1b; }
+  details { font-size:12px; color:var(--muted); }
+  pre { white-space:pre-wrap; word-break:break-word; margin:4px 0; }
+  form#send { display:flex; gap:8px; padding:12px; border-top:1px solid var(--line); }
+  #side { padding:16px; overflow:auto; }
+  .row { display:flex; justify-content:space-between; gap:8px; padding:4px 0; border-bottom:1px dashed var(--line); }
+  .muted { color:var(--muted); font-size:13px; }
+  @media (max-width:760px) { #app { grid-template-columns:1fr; height:auto; } #log { height:55vh; flex:none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Twiggy Genie</h1>
+  <button id="reset" class="plain" hidden>New chat</button>
+  <button id="logout" class="plain" hidden>Log out</button>
+</header>
+
+<form id="auth">
+  <strong id="authTitle">Log in</strong>
+  <input id="email" type="email" placeholder="Email" autocomplete="username" required>
+  <input id="password" type="password" placeholder="Password (8+ characters)" autocomplete="current-password" minlength="8" required>
+  <div id="signupFields" hidden style="display:grid;gap:10px">
+    <select id="diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-vegetarian</option></select>
+    <input id="allergens" placeholder="Allergens, comma separated (e.g. peanut, dairy)">
+    <select id="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select>
+    <input id="address" placeholder="Delivery address">
+    <input id="budget" type="number" min="1" value="500" placeholder="Default budget (₹)">
+  </div>
+  <button type="submit">Continue</button>
+  <button type="button" id="toggle" class="plain">Create an account</button>
+  <div id="authError" class="muted"></div>
+</form>
+
+<main id="app" hidden>
+  <section class="panel">
+    <div id="log" aria-live="polite"></div>
+    <form id="send">
+      <input id="text" placeholder="e.g. something spicy under ₹300, no peanuts" maxlength="1000" autocomplete="off">
+      <button type="button" id="mic" class="plain" title="Speak your order" hidden>🎤</button>
+      <button type="submit" id="go">Send</button>
+    </form>
+  </section>
+  <aside class="panel" id="side">
+    <strong>Cart</strong>
+    <div id="cart"></div>
+    <button id="confirm" hidden style="margin-top:10px">Yes, place order</button>
+    <p><strong>Order</strong></p>
+    <div id="order" class="muted">No order yet.</div>
+    <button id="cancel" class="plain" hidden style="margin-top:8px">Cancel order</button>
+  </aside>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let token = localStorage.getItem("token"), signup = false, orderId = null, timer = null;
+
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const headers = () => ({ "Content-Type": "application/json", Authorization: "Bearer " + token });
+
+async function api(path, options = {}) {
+  const res = await fetch(path, { ...options, headers: headers() });
+  if (res.status === 401) { logout(); throw new Error("Please log in again."); }
+  const data = await res.json();
+  if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Request failed.");
+  return data;
+}
+
+function show() {
+  const on = !!token;
+  $("auth").hidden = on; $("app").hidden = !on; $("reset").hidden = !on; $("logout").hidden = !on;
+  if (on) refreshCart().catch(() => {});
+}
+function logout() { token = null; localStorage.removeItem("token"); clearInterval(timer); orderId = null; $("log").replaceChildren(); show(); }
+
+$("toggle").onclick = () => {
+  signup = !signup; $("signupFields").hidden = !signup;
+  $("authTitle").textContent = signup ? "Create an account" : "Log in";
+  $("toggle").textContent = signup ? "I already have an account" : "Create an account";
+};
+$("auth").onsubmit = async e => {
+  e.preventDefault();
+  const body = { email: $("email").value, password: $("password").value };
+  if (signup) Object.assign(body, { diet: $("diet").value, city: $("city").value, address: $("address").value,
+    budget: Number($("budget").value) || 500, allergens: $("allergens").value.split(",").map(s => s.trim()).filter(Boolean) });
+  const res = await fetch(signup ? "/api/auth/signup" : "/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) { $("authError").textContent = typeof data.detail === "string" ? data.detail : "Check your details."; return; }
+  token = data.token; localStorage.setItem("token", token); $("authError").textContent = ""; show();
+};
+
+function renderCart(cart) {
+  const box = $("cart"); box.replaceChildren();
+  if (!cart.items.length) { box.append(el("div", "Your cart is empty.", "muted")); $("confirm").hidden = true; return; }
+  box.append(el("div", cart.restaurant_name, "muted"));
+  for (const item of cart.items) {
+    const row = el("div", undefined, "row");
+    row.append(el("span", `${item.quantity} × ${item.name}`), el("span", `₹${item.line_total}`));
+    box.append(row);
+  }
+  const total = el("div", undefined, "row");
+  total.append(el("strong", "Total"), el("strong", `₹${cart.total}`));
+  box.append(total, el("div", `About ${cart.eta_minutes} min${cart.over_budget ? ` · above your ₹${cart.budget} budget` : ""}`, "muted"));
+}
+const refreshCart = async () => renderCart(await api("/api/cart"));
+
+function renderOrder(order) {
+  orderId = order.order_id;
+  $("order").textContent = `${order.order_id} · ₹${order.total} · ${order.status.replaceAll("_", " ")}`;
+  $("cancel").hidden = !["PLACED", "ACCEPTED"].includes(order.status);
+  if (["DELIVERED", "CANCELLED"].includes(order.status)) clearInterval(timer);
+}
+function follow(order) {
+  renderOrder(order); clearInterval(timer);
+  timer = setInterval(async () => { try { renderOrder(await api("/api/orders/" + orderId)); } catch { clearInterval(timer); } }, 5000);
+}
+$("cancel").onclick = async () => {
+  try { renderOrder(await api(`/api/orders/${orderId}/cancel`, { method: "POST" })); }
+  catch (error) { add("err", error.message); }
+};
+
+function add(cls, text) {
+  const node = el("div", text, "msg " + cls); $("log").append(node); $("log").scrollTop = $("log").scrollHeight; return node;
+}
+function trace(event) {
+  const d = el("details");
+  const label = event.type === "tool_call" ? `→ ${event.name}` : `${event.ok ? "✓" : "✗"} ${event.name}`;
+  d.append(el("summary", label), el("pre", JSON.stringify(event.args ?? event.data, null, 1)));
+  $("log").append(d); $("log").scrollTop = $("log").scrollHeight;
+}
+
+async function send(message) {
+  if (!message || $("go").disabled) return;
+  $("go").disabled = true; $("confirm").hidden = true; add("user", message);
+  let bubble = null;
+  try {
+    const res = await fetch("/api/chat", { method: "POST", headers: headers(), body: JSON.stringify({ message }) });
+    if (res.status === 401) return logout();
+    if (!res.ok) throw new Error("Request failed.");
+    const reader = res.body.getReader(), decoder = new TextDecoder();
+    let buffer = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const chunks = buffer.split("\n\n"); buffer = chunks.pop();
+      for (const chunk of chunks) {
+        const event = JSON.parse(chunk.slice(6));
+        if (event.type === "text") { bubble ??= add("bot", ""); bubble.textContent += event.text; $("log").scrollTop = $("log").scrollHeight; }
+        else if (event.type === "tool_call") { bubble = null; trace(event); }
+        else if (event.type === "tool_result") { trace(event); await refreshCart(); }
+        else if (event.type === "preview") $("confirm").hidden = false;
+        else if (event.type === "order") follow(event.data);
+        else if (event.type === "error") add("err", event.text);
+      }
+    }
+    await refreshCart();
+  } catch (error) { add("err", error.message); }
+  finally { $("go").disabled = false; }
+}
+
+$("send").onsubmit = e => { e.preventDefault(); const m = $("text").value.trim(); if (!$("go").disabled) { $("text").value = ""; send(m); } };
+$("confirm").onclick = () => send("yes");
+$("reset").onclick = async () => { await api("/api/chat", { method: "DELETE" }); $("log").replaceChildren(); $("confirm").hidden = true; };
+$("logout").onclick = logout;
+
+const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (Speech) {
+  $("mic").hidden = false;
+  $("mic").onclick = () => {
+    const rec = new Speech(); rec.lang = "en-IN";
+    rec.onresult = e => { $("text").value = e.results[0][0].transcript; $("text").focus(); };
+    rec.start();
+  };
+}
+show();
+</script>
+</body>
+</html>

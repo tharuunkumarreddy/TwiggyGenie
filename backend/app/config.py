@@ -12,6 +12,10 @@ class Settings(BaseSettings):
     database_url: str = f"sqlite:///{(ROOT / 'twiggy.db').as_posix()}"
     data_dir: Path = ROOT / "data" / "raw" / "twiggy_genie_v1"
 
+    llm_api_key: str = ""
+    llm_model: str = "gemini-3.5-flash-lite"
+    llm_fallback_model: str = "gemini-3.1-flash-lite"
+
     @field_validator("database_url")
     @classmethod
     def use_psycopg3(cls, url: str) -> str:

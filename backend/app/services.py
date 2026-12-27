@@ -5,7 +5,7 @@ import math
 import secrets
 import time
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, or_, select, update
 from sqlalchemy.orm import Session
 
 from . import schemas
@@ -71,7 +71,7 @@ def search_restaurants(
     if min_rating is not None:
         stmt = stmt.where(Restaurant.rating >= min_rating)
     if query:
-        stmt = stmt.where(Dish.name.ilike(f"%{query}%"))
+        stmt = stmt.where(or_(Dish.name.ilike(f"%{query}%"), Restaurant.name.ilike(f"%{query}%")))
     if veg_only:
         stmt = stmt.where(Dish.veg_type == "veg")
     if max_price is not None:

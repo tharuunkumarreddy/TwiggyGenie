@@ -88,3 +88,10 @@ class Order(Base):
     eta_minutes: Mapped[int]
     placed_at: Mapped[float]  # unix time
     cancelled: Mapped[bool] = mapped_column(default=False)
+
+
+class ChatState(Base):
+    """One conversation per user: model history plus what the code must remember."""
+    __tablename__ = "chat_states"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    state: Mapped[dict] = mapped_column(JSON)

@@ -8,8 +8,19 @@ External MCP clients ──┘
 One FastAPI service hosts the REST API and the MCP endpoint. Guardrails live in
 the commerce services, so every client is subject to them.
 
+## Genie agent
+A plain tool-calling loop over Gemini (no framework). It connects to the same `/mcp` server as
+outside clients, in process, using the user's bearer token.
+
+- The model is not given `place_order`. It can only preview. Code places the order when the next
+  message is an explicit yes; "yes but make it two" is treated as a change. Above ₹2,000 it takes two.
+- Asking versus acting is decided by the model from the system prompt: ask one question if the
+  request is ambiguous, otherwise build a cart and preview it.
+- Allergies and spending limits stated in chat are parsed in code and enforced on `add_to_cart`.
+  The parser is pattern-based, so unusual phrasing can be missed; the profile is always enforced.
+
 ## Data model
-`restaurants`, `dishes`, `users`, `tokens` (hashed), `cart_items`, `previews` (confirmation ids), `orders`.
+`restaurants`, `dishes`, `users`, `tokens` (hashed), `cart_items`, `previews` (confirmation ids), `orders`, `chat_states`.
 
 ## Ordering safety
 - A confirmation id is bound to one user and a hash of the cart, prices and address. It expires
