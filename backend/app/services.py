@@ -314,6 +314,11 @@ def _own_order(db: Session, user: User, order_id: str) -> Order:
     return order
 
 
+def list_orders(db: Session, user: User, limit: int = 20) -> list[schemas.OrderOut]:
+    stmt = select(Order).where(Order.user_id == user.id).order_by(Order.placed_at.desc()).limit(limit)
+    return [_order_out(order) for order in db.scalars(stmt)]
+
+
 def track_order(db: Session, user: User, order_id: str) -> schemas.OrderOut:
     return _order_out(_own_order(db, user, order_id))
 

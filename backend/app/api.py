@@ -144,6 +144,11 @@ def place(body: Place, user: User = Depends(current_user), db: Session = Depends
     return services.place_order(db, user, body.confirmation_id, body.confirm_high_value)
 
 
+@router.get("/orders", response_model=list[schemas.OrderOut])
+def orders(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    return services.list_orders(db, user)
+
+
 @router.get("/orders/{order_id}", response_model=schemas.OrderOut)
 def track(order_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
     return services.track_order(db, user, order_id)

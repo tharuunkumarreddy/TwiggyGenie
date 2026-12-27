@@ -140,3 +140,11 @@ def test_empty_search_offers_safe_alternatives(client, login):
     dishes = [d for r in body["alternatives"] for d in r["matching_dishes"]]
     assert dishes and all(d["price"] <= 300 for d in dishes)
     assert any("Chicken" in d["name"] for d in dishes)
+
+
+def test_order_history_is_private(client, login):
+    auth = login()
+    add(client, auth, dish_where(Restaurant.is_open).id)
+    order = place(client, auth, preview(client, auth)["confirmation_id"]).json()
+    assert [o["order_id"] for o in client.get("/api/orders", headers=auth).json()] == [order["order_id"]]
+    assert client.get("/api/orders", headers=login()).json() == []
