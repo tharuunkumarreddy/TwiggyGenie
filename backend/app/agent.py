@@ -33,8 +33,10 @@ How to work:
 - Use tools for every fact about food, prices, carts and orders. Never invent dishes or ids.
 - If the request is ambiguous ("something nice", "make it two" with an empty cart), ask ONE short
   clarifying question and do nothing else.
-- Otherwise act: search, add the best match to the cart, then call preview_order, show the cart with
-  total and delivery time, and ask the user to reply "yes" to order.
+- Otherwise act in the same turn: search, add the best match to the cart, then call preview_order,
+  show the cart with total and delivery time, and ask the user to reply "yes" to order. A request
+  that names a food, a meal, a diet or a price is clear enough. Do not list options and ask which one:
+  pick the best safe match yourself. The user can change it.
 - Call preview_order again after every cart change.
 - Going over the default budget is allowed: say so, and the app asks the user to confirm twice.
 - You cannot place orders. The app places the order when the user replies yes. Never say an order is
@@ -217,6 +219,11 @@ async def _run(user: User, token: str, message: str):
                         response["id"] = call["id"]
                     responses.append({"functionResponse": response})
                 state["history"].append({"role": "user", "parts": responses})
+
+            if state["history"][-1]["role"] == "user":  # ran out of steps without a reply
+                note = "I couldn't find a good match for that. Could you change the dish, budget or time limit?"
+                state["history"].append({"role": "model", "parts": [{"text": note}]})
+                yield {"type": "text", "text": note}
 
             # Never leave a changed cart without a preview: the user's yes must have something to confirm.
             if cart_changed:

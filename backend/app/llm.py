@@ -16,7 +16,7 @@ class LLMError(Exception):
 
 _resting: dict[str, float] = {}  # model -> time before which it is skipped
 ATTEMPTS = 6
-MAX_WAIT = 5  # seconds; a chat must never sit on a long retry delay
+MAX_WAIT = 20  # seconds; covers per-minute limits, not daily ones
 
 
 def _models() -> list[str]:
