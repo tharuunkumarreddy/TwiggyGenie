@@ -13,8 +13,8 @@ class Settings(BaseSettings):
     data_dir: Path = ROOT / "data" / "raw" / "twiggy_genie_v1"
 
     llm_api_key: str = ""
-    llm_model: str = "gemini-3.5-flash-lite"
-    llm_fallback_model: str = "gemini-3.1-flash-lite"
+    # Tried in order. Each has its own free-tier quota.
+    llm_models: str = "gemini-3.1-flash-lite,gemini-3-flash-preview,gemini-3.5-flash-lite"
 
     @field_validator("database_url")
     @classmethod

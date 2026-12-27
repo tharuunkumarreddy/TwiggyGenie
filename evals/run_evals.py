@@ -130,7 +130,7 @@ def report(records):
     done = [r for r in records if "error" not in r]
     n = max(len(done), 1)
     lines = [
-        f"Model: {settings.llm_model} (fallback {settings.llm_fallback_model}). "
+        f"Models, in order: {settings.llm_models}. "
         f"Run {time.strftime('%d %b %Y')}.",
         "",
         "| Metric | Value |",
