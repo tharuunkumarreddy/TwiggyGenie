@@ -1,3 +1,4 @@
+import pytest
 from sqlalchemy import select
 
 from app.db import SessionLocal
@@ -87,3 +88,15 @@ def test_search_is_safe_and_hides_descriptions(client, login):
         assert "description" not in hit and hit["is_open"] and hit["city"] == "Bengaluru"
         for dish in hit["matching_dishes"]:
             assert dish["jain_friendly"] and "gluten" not in dish["allergens"]
+
+
+@pytest.mark.parametrize("said,stored", [
+    ("Cashews", "tree_nut"), ("almonds", "tree_nut"), ("seafood", "shellfish"), ("Eggs", "egg")])
+def test_allergen_synonyms(client, login, said, stored):
+    auth = login("nonveg", [said])
+    assert client.get("/api/profile", headers=auth).json()["allergens"] == [stored]
+
+
+def test_old_city_names(client, login):
+    auth = login(city="bangalore")
+    assert client.get("/api/restaurants", headers=auth).json()["restaurants"]

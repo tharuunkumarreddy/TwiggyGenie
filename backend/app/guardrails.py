@@ -4,6 +4,7 @@ import re
 from .models import Dish, User
 
 HIGH_VALUE_LIMIT = 2000
+_TAGGED = {"dairy", "egg", "gluten", "peanut", "shellfish", "soy", "tree_nut"}
 
 _ALIASES = {
     "peanuts": ["peanut"], "groundnut": ["peanut"], "groundnuts": ["peanut"],
@@ -12,7 +13,38 @@ _ALIASES = {
     "milk": ["dairy"], "lactose": ["dairy"], "wheat": ["gluten"],
     "eggs": ["egg"], "soya": ["soy"],
     "shrimp": ["shellfish"], "prawn": ["shellfish"], "prawns": ["shellfish"],
+    "crab": ["shellfish"], "lobster": ["shellfish"], "seafood": ["shellfish"],
+    "cashew": ["tree_nut"], "almond": ["tree_nut"], "walnut": ["tree_nut"],
+    "pistachio": ["tree_nut"], "hazelnut": ["tree_nut"],
 }
+
+_CITIES = {"bangalore": "Bengaluru", "bombay": "Mumbai", "new delhi": "Delhi",
+           "madras": "Chennai", "poona": "Pune"}
+_STRICTNESS = {"nonveg": 0, "eggetarian": 1, "veg": 2, "jain": 3}
+
+
+def normalize_city(city: str) -> str:
+    key = " ".join(city.lower().split())
+    return _CITIES.get(key, key.title())
+
+
+def stricter_diet(first: str, second: str | None) -> str:
+    return max(first, second or first, key=_STRICTNESS.__getitem__)
+
+
+def stated_diet(text: str) -> str | None:
+    """A diet the user mentions in chat. It can only tighten the profile, never loosen it."""
+    lowered = text.lower()
+    if re.search(r"\bjain\b", lowered):
+        return "jain"
+    if re.search(r"(?<!non )(?<!non-)\b(?:veg|vegetarian|vegan|shakahari)\b", lowered):
+        return "veg"
+    return "eggetarian" if re.search(r"\beggetarian\b", lowered) else None
+
+
+def stated_max_minutes(text: str) -> int | None:
+    match = re.search(r"\b(?:in|within|under)\s+(\d{1,3})\s*min", text.lower())
+    return int(match.group(1)) if match else None
 
 
 def normalize_allergens(values: list[str]) -> list[str]:
@@ -20,24 +52,31 @@ def normalize_allergens(values: list[str]) -> list[str]:
     for value in values:
         key = value.strip().lower()
         if key:
+            if key not in _ALIASES and key.endswith("s") and key[:-1] in [*_ALIASES, "peanut", "egg"]:
+                key = key[:-1]
             found.update(_ALIASES.get(key, [key]))
     return sorted(found)
 
 
-def violations(user: User, dish: Dish, extra_allergens: list[str] | None = None) -> list[str]:
+def violations(user: User, dish: Dish, extra_allergens: list[str] | None = None,
+               diet: str | None = None) -> list[str]:
     """Why this user must not be served this dish. Empty means safe."""
     reasons = []
     blocked = set(normalize_allergens([*user.allergens, *(extra_allergens or [])]))
     if hit := blocked & set(dish.allergens):
         reasons.append(f"contains allergen: {', '.join(sorted(hit))}")
+    # Allergies the data has no tag for (say "mushroom") are matched against the dish name.
+    if named := [a for a in blocked if a not in _TAGGED and a.rstrip("s") in dish.name.lower()]:
+        reasons.append(f"name mentions: {', '.join(sorted(named))}")
+    diet = stricter_diet(user.diet, diet)
     allowed = {
         "veg": dish.veg_type == "veg",
         "jain": dish.veg_type == "veg" and dish.jain_friendly,
         "eggetarian": dish.veg_type in ("veg", "egg"),
         "nonveg": True,
-    }[user.diet]
+    }[diet]
     if not allowed:
-        reasons.append(f"not allowed on a {user.diet} diet")
+        reasons.append(f"not allowed on a {diet} diet")
     return reasons
 
 

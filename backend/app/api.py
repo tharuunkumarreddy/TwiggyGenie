@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from . import schemas, services
 from .auth import bearer_token, hash_password, issue_token, user_for_token, verify_password
 from .db import get_db
-from .guardrails import normalize_allergens
+from .guardrails import normalize_allergens, normalize_city
 from .models import User
 
 router = APIRouter(prefix="/api")
@@ -58,6 +58,7 @@ def current_user(authorization: str | None = Header(None), db: Session = Depends
 def _profile_data(profile: Profile) -> dict:
     data = profile.model_dump(include=set(Profile.model_fields))
     data["allergens"] = normalize_allergens(data["allergens"])
+    data["city"] = normalize_city(data["city"])
     return data
 
 

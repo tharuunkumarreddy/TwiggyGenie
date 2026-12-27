@@ -16,8 +16,10 @@ outside clients, in process, using the user's bearer token.
   message is an explicit yes; "yes but make it two" is treated as a change. Above ₹2,000 it takes two.
 - Asking versus acting is decided by the model from the system prompt: ask one question if the
   request is ambiguous, otherwise build a cart and preview it.
-- Allergies and spending limits stated in chat are parsed in code and enforced on `add_to_cart`.
-  The parser is pattern-based, so unusual phrasing can be missed; the profile is always enforced.
+- Allergies, diet, spending limit and delivery time stated in chat are parsed in code and enforced
+  on `add_to_cart` (diet and allergies again on preview). Chat can only tighten the profile.
+  The parser is pattern-based, so unusual phrasing can be missed, and it errs towards blocking:
+  "a veg dish for my friend" also restricts the rest of that chat until "New chat".
 
 ## Data model
 `restaurants`, `dishes`, `users`, `tokens` (hashed), `cart_items`, `previews` (confirmation ids), `orders`, `chat_states`.

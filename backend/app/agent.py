@@ -11,9 +11,11 @@ from mcp.client.streamable_http import streamable_http_client
 
 from . import llm
 from .db import SessionLocal
-from .guardrails import (HIGH_VALUE_LIMIT, is_explicit_yes, stated_allergens, stated_budget, violations)
+from .guardrails import (HIGH_VALUE_LIMIT, is_explicit_yes, stated_allergens, stated_budget,
+                         stated_diet, stated_max_minutes, stricter_diet, violations)
 from .mcp_server import mcp_app
-from .models import ChatState, Dish, User
+from .models import ChatState, Dish, Restaurant, User
+from .services import travel_minutes
 
 MAX_STEPS = 8
 HISTORY_LIMIT = 40
@@ -78,15 +80,29 @@ def _blocked_by_chat_rules(user: User, state: dict, args: dict, cart: dict) -> s
         return None
     with SessionLocal() as db:
         dish = db.get(Dish, str(args.get("dish_id")))
-    if not dish:
-        return None
-    if reasons := violations(user, dish, state["allergens"]):
+        if not dish:
+            return None
+        minutes = dish.prep_minutes + travel_minutes(user, db.get(Restaurant, dish.restaurant_id))
+    if state.get("max_minutes") and minutes > state["max_minutes"]:
+        return (f"{dish.name} takes about {minutes} minutes, over the {state['max_minutes']} the user asked "
+                "for. Choose a faster option or ask the user.")
+    if reasons := violations(user, dish, state["allergens"], state.get("diet")):
         return f"Cannot add {dish.name}: {'; '.join(reasons)}."
     kept = 0 if args.get("replace_cart") and cart.get("restaurant_id") != dish.restaurant_id else cart.get("total", 0)
     total = kept + dish.price * quantity
     if state["budget"] and total > state["budget"]:
         return (f"That makes the total ₹{total}, above the ₹{state['budget']} the user asked for. "
                 "Choose something cheaper or ask the user whether to raise the limit.")
+    return None
+
+
+def _cart_problem(user: User, state: dict, cart: dict) -> str | None:
+    """Items added before the user mentioned a restriction must not slip into an order."""
+    with SessionLocal() as db:
+        for item in cart.get("items", []):
+            dish = db.get(Dish, item["dish_id"])
+            if reasons := violations(user, dish, state["allergens"], state.get("diet")):
+                return f"Remove {dish.name} first: {'; '.join(reasons)}."
     return None
 
 
@@ -117,10 +133,13 @@ async def _run(user: User, token: str, message: str):
 
             state["allergens"] = sorted({*state["allergens"], *stated_allergens(message)})
             state["budget"] = stated_budget(message) or state["budget"]
+            state["max_minutes"] = stated_max_minutes(message) or state.get("max_minutes")
+            if said := stated_diet(message):
+                state["diet"] = stricter_diet(said, state.get("diet"))
             state["history"].append({"role": "user", "parts": [{"text": message}]})
             tools = [{"name": t.name, "description": t.description, "parametersJsonSchema": t.input_schema}
                      for t in (await client.list_tools()).tools if t.name != "place_order"]
-            system = SYSTEM.format(diet=user.diet, city=user.city, budget=user.budget,
+            system = SYSTEM.format(diet=stricter_diet(user.diet, state.get("diet")), city=user.city, budget=user.budget,
                                    allergens=", ".join(sorted({*user.allergens, *state["allergens"]})) or "none")
 
             for _ in range(MAX_STEPS):
@@ -142,8 +161,13 @@ async def _run(user: User, token: str, message: str):
                 responses = []
                 for call in calls:
                     name, args = call["name"], dict(call.get("args") or {})
-                    if name in ("search_restaurants",) and state["allergens"]:
-                        args["exclude_allergens"] = sorted({*(args.get("exclude_allergens") or []), *state["allergens"]})
+                    if name == "search_restaurants":
+                        if state["allergens"]:
+                            args["exclude_allergens"] = sorted({*(args.get("exclude_allergens") or []), *state["allergens"]})
+                        if stricter_diet(user.diet, state.get("diet")) in ("veg", "jain"):
+                            args["veg_only"] = True
+                        if state.get("max_minutes"):
+                            args["max_eta_minutes"] = state["max_minutes"]
                     yield {"type": "tool_call", "name": name, "args": args}
                     refusal = None
                     if name == "place_order":
@@ -151,6 +175,9 @@ async def _run(user: User, token: str, message: str):
                     elif name == "add_to_cart":
                         _, cart = await _call(client, "view_cart", {})
                         refusal = _blocked_by_chat_rules(user, state, args, cart)
+                    elif name == "preview_order":
+                        _, cart = await _call(client, "view_cart", {})
+                        refusal = _cart_problem(user, state, cart)
                     ok, data = (False, {"error": refusal}) if refusal else await _call(client, name, args)
                     yield {"type": "tool_result", "name": name, "ok": ok, "data": data}
                     if name == "preview_order" and ok:
@@ -181,7 +208,7 @@ async def _confirm(client: Client, user: User, state: dict, message: str, pendin
     ok, data = await _call(client, "place_order", args)
     yield {"type": "tool_result", "name": "place_order", "ok": ok, "data": data}
     if ok:
-        state["budget"] = None
+        state["budget"] = state["max_minutes"] = None
         yield {"type": "order", "data": data}
         reply = (f"Order placed: {data['order_id']}, ₹{data['total']}, arriving in about "
                  f"{data['eta_minutes']} minutes.")

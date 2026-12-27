@@ -75,3 +75,19 @@ def test_model_outage_is_reported_clearly(client, login, monkeypatch):
     monkeypatch.setattr(llm, "stream", down)
     events = say(client, login(), "a dosa")
     assert events == [{"type": "error", "text": "The language model is unavailable."}]
+
+
+def test_diet_said_in_chat_is_enforced(client, login, monkeypatch):
+    auth = login("nonveg")
+    script(monkeypatch, call("add_to_cart", dish_id="D0002"), [{"text": "no"}])
+    result = next(e for e in say(client, auth, "I'm vegetarian") if e["type"] == "tool_result")
+    assert not result["ok"] and "veg diet" in result["data"]["error"]
+
+
+def test_restriction_said_after_adding_blocks_preview(client, login, monkeypatch):
+    auth = login("nonveg")
+    script(monkeypatch, call("add_to_cart", dish_id="D0002"), [{"text": "added"}],
+           call("preview_order"), [{"text": "cannot"}])
+    say(client, auth, "a chettinad chicken")
+    events = say(client, auth, "actually I am vegetarian")
+    assert not [e for e in events if e["type"] == "preview"]

@@ -65,3 +65,4 @@ End-to-end check against a running server: `python backend/tests/mcp_check.py`
 - Claude Code: commerce services, guardrails, REST API and their tests.
 - Claude Code: MCP server and end-to-end check.
 - Claude Code: Genie agent, web page, eval script and deployment config.
+- Claude Code: live end-to-end testing; fixed allergen synonyms, old city names, and chat-stated diet and delivery time.
