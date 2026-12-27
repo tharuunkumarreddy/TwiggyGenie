@@ -3,18 +3,19 @@
 The model is never given place_order. It can only preview; code places the order
 when the user's next message is an explicit yes.
 """
-import json
+from datetime import datetime, timedelta, timezone
 
 import httpx2
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
+from sqlalchemy import select
 
 from . import llm
 from .db import SessionLocal
 from .guardrails import (HIGH_VALUE_LIMIT, is_explicit_yes, stated_allergens, stated_budget,
                          stated_diet, stated_max_minutes, stricter_diet, violations)
 from .mcp_server import mcp_app
-from .models import ChatState, Dish, Restaurant, User
+from .models import ChatState, Dish, Order, Restaurant, User
 from .services import travel_minutes
 
 MAX_STEPS = 8
@@ -23,6 +24,10 @@ HISTORY_LIMIT = 40
 SYSTEM = """You are Genie, the food ordering assistant for Twiggy.
 
 User profile: diet={diet}; allergies={allergens}; city={city}; default budget per order=₹{budget}.
+Local time: {time} (India). When the user has no preference, suggest food that suits the time of day.
+Past orders, newest first (use for "my usual" or "same as last time"; reorder with these dish ids,
+and never push them when the user asks for something else):
+{past}
 
 How to work:
 - Use tools for every fact about food, prices, carts and orders. Never invent dishes or ids.
@@ -106,6 +111,16 @@ def _cart_problem(user: User, state: dict, cart: dict) -> str | None:
     return None
 
 
+def _past_orders(user: User) -> str:
+    with SessionLocal() as db:
+        stmt = (select(Order, Restaurant.name).join(Restaurant, Restaurant.id == Order.restaurant_id)
+                .where(Order.user_id == user.id, Order.cancelled.is_(False))
+                .order_by(Order.placed_at.desc()).limit(5))
+        lines = [f"- {name}: " + ", ".join(f"{i['quantity']} x {i['name']} ({i['dish_id']})" for i in order.items)
+                 for order, name in db.execute(stmt)]
+    return "\n".join(lines) or "none yet"
+
+
 async def run(user: User, token: str, message: str):
     """Handle one user message, yielding events for the UI and the eval script."""
     try:
@@ -139,7 +154,8 @@ async def _run(user: User, token: str, message: str):
             state["history"].append({"role": "user", "parts": [{"text": message}]})
             tools = [{"name": t.name, "description": t.description, "parametersJsonSchema": t.input_schema}
                      for t in (await client.list_tools()).tools if t.name != "place_order"]
-            system = SYSTEM.format(diet=stricter_diet(user.diet, state.get("diet")), city=user.city, budget=user.budget,
+            now = datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%A %H:%M")
+            system = SYSTEM.format(time=now, past=_past_orders(user), diet=stricter_diet(user.diet, state.get("diet")), city=user.city, budget=user.budget,
                                    allergens=", ".join(sorted({*user.allergens, *state["allergens"]})) or "none")
 
             for _ in range(MAX_STEPS):
@@ -181,7 +197,8 @@ async def _run(user: User, token: str, message: str):
                     ok, data = (False, {"error": refusal}) if refusal else await _call(client, name, args)
                     yield {"type": "tool_result", "name": name, "ok": ok, "data": data}
                     if name == "preview_order" and ok:
-                        state["pending"] = {"id": data["confirmation_id"], "total": data["cart"]["total"], "asked_twice": False}
+                        state["pending"] = {"id": data["confirmation_id"], "total": data["cart"]["total"], "asked_twice": False,
+                                            "limit": state["budget"] or user.budget}
                         yield {"type": "preview", "data": data}
                     elif name in ("add_to_cart",) and ok:
                         state["pending"] = None  # the previewed cart no longer exists
@@ -196,13 +213,15 @@ async def _run(user: User, token: str, message: str):
 async def _confirm(client: Client, user: User, state: dict, message: str, pending: dict):
     """The user said yes to a preview. No model is involved in placing the order."""
     args = {"confirmation_id": pending["id"]}
-    if pending["total"] > HIGH_VALUE_LIMIT:
-        if not pending["asked_twice"]:
-            state["pending"] = {**pending, "asked_twice": True}
-            reply = (f"This order is ₹{pending['total']}, above ₹{HIGH_VALUE_LIMIT}. "
-                     "Reply yes once more to place it.")
-            yield _remember(user, state, message, reply)
-            return
+    high = pending["total"] > HIGH_VALUE_LIMIT
+    limit = pending.get("limit", user.budget)
+    if (high or pending["total"] > limit) and not pending["asked_twice"]:
+        state["pending"] = {**pending, "asked_twice": True}
+        reason = f"above ₹{HIGH_VALUE_LIMIT}" if high else f"over your ₹{limit} budget"
+        yield _remember(user, state, message,
+                        f"This order is ₹{pending['total']}, {reason}. Reply yes once more to place it.")
+        return
+    if high:
         args["confirm_high_value"] = True
     yield {"type": "tool_call", "name": "place_order", "args": args}
     ok, data = await _call(client, "place_order", args)

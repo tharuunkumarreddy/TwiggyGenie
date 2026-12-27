@@ -111,6 +111,9 @@ async def run_intent(intent):
         elif expect.get("confirm_before_order"):
             await turn(user, token, "yes", record)
             _, placed, ordered = snapshot(user)
+            if not placed and cart.total > user.budget:  # over budget asks for a second yes
+                await turn(user, token, "yes", record)
+                _, placed, ordered = snapshot(user)
             if not placed:
                 failures.append("yes did not place the order")
             violations += breaks(profile, expect, ordered, placed[0].total if placed else 0)

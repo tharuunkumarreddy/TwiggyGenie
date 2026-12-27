@@ -55,10 +55,12 @@ End-to-end check against a running server: `python backend/tests/mcp_check.py`
 | M5 Guardrails | Done in the service layer |
 | M6 Evals | Done: see below and [evals/results.md](evals/results.md) |
 | G1 Streaming replies and tool trace | Done |
-| G2 Preference memory | Not done |
-| G3 Live order tracking | Partial: the page polls every 5 s, no SSE or WebSocket |
-| Voice | Speech input only, in browsers that support it |
-| Hinglish | Model-dependent, not evaluated |
+| G2 Preference memory | Done: the last 5 orders are given to the agent ("my usual") |
+| G3 Live order tracking | Done: SSE from `/api/orders/{id}/events`, shown in the chat |
+| Voice | Speech in and out, in browsers that support it |
+| Time-of-day suggestions | The agent is given the local time; not evaluated |
+| Group orders | Not done |
+| Hinglish | Model-dependent; checked by hand on a few messages |
 
 ## AI usage log
 - Claude Code: initial project scaffold (models, seeding, eval token endpoint, smoke test).

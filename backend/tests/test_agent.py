@@ -4,7 +4,7 @@ import json
 import pytest
 
 from app import llm
-from app.guardrails import is_explicit_yes, stated_allergens, stated_budget
+from app.guardrails import is_explicit_yes, stated_allergens, stated_budget, stated_diet
 
 
 def script(monkeypatch, *turns):
@@ -91,3 +91,18 @@ def test_restriction_said_after_adding_blocks_preview(client, login, monkeypatch
     say(client, auth, "a chettinad chicken")
     events = say(client, auth, "actually I am vegetarian")
     assert not [e for e in events if e["type"] == "preview"]
+
+
+def test_over_budget_needs_two_yeses(client, login, monkeypatch):
+    auth = login(budget=100)
+    script(monkeypatch, call("add_to_cart", dish_id="D0001"), call("preview_order"), [{"text": "yes?"}])
+    say(client, auth, "one dosa")
+    assert not [e for e in say(client, auth, "yes") if e["type"] == "order"]
+    assert [e for e in say(client, auth, "yes") if e["type"] == "order"]
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("a veg dish for my friend", None), ("I am not vegetarian", None), ("non-veg please", None),
+    ("I am vegetarian. Something for my friend too", "veg"), ("jain lunch", "jain")])
+def test_stated_diet(text, expected):
+    assert stated_diet(text) == expected

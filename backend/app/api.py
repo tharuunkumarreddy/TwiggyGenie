@@ -1,6 +1,8 @@
+import asyncio
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -8,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from . import schemas, services
 from .auth import bearer_token, hash_password, issue_token, user_for_token, verify_password
-from .db import get_db
+from .db import SessionLocal, get_db
 from .guardrails import normalize_allergens, normalize_city
 from .models import User
 
@@ -145,6 +147,28 @@ def place(body: Place, user: User = Depends(current_user), db: Session = Depends
 @router.get("/orders/{order_id}", response_model=schemas.OrderOut)
 def track(order_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
     return services.track_order(db, user, order_id)
+
+
+@router.get("/orders/{order_id}/events")
+async def order_events(order_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Server-sent events: one message each time the order status changes."""
+    services.track_order(db, user, order_id)  # fail early if it is not this user's order
+
+    def read():
+        with SessionLocal() as session:
+            return services.track_order(session, user, order_id)
+
+    async def events():
+        last = None
+        while last not in ("DELIVERED", "CANCELLED"):
+            order = await asyncio.to_thread(read)
+            if order.status != last:
+                last = order.status
+                yield f"data: {order.model_dump_json()}\n\n"
+            else:
+                await asyncio.sleep(2)
+
+    return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
 
 
 @router.post("/orders/{order_id}/cancel", response_model=schemas.OrderOut)

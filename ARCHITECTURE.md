@@ -14,6 +14,8 @@ outside clients, in process, using the user's bearer token.
 
 - The model is not given `place_order`. It can only preview. Code places the order when the next
   message is an explicit yes; "yes but make it two" is treated as a change. Above ₹2,000 it takes two.
+- An order over the profile budget, or over a limit stated in chat, also needs a second yes.
+- Past orders (last 5) go into the prompt for "my usual"; guardrails still apply on reorder.
 - Asking versus acting is decided by the model from the system prompt: ask one question if the
   request is ambiguous, otherwise build a cart and preview it.
 - Allergies, diet, spending limit and delivery time stated in chat are parsed in code and enforced

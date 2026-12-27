@@ -32,9 +32,15 @@ def stricter_diet(first: str, second: str | None) -> str:
     return max(first, second or first, key=_STRICTNESS.__getitem__)
 
 
+_FOR_OTHERS = re.compile(
+    r"\bfor (?:my|a|our) (?:friend|guest|colleague|mom|mum|dad|wife|husband|partner|brother|sister|roommate)s?\b")
+
+
 def stated_diet(text: str) -> str | None:
     """A diet the user mentions in chat. It can only tighten the profile, never loosen it."""
-    lowered = text.lower()
+    # Skip sentences about someone else's food, and negations such as "not vegetarian".
+    lowered = " ".join(s for s in re.split(r"[.!?\n]", text.lower()) if not _FOR_OTHERS.search(s))
+    lowered = re.sub(r"\bnot\s+(?:a\s+)?(?:pure\s+)?(?:jain|veg|vegetarian|vegan|eggetarian)\b", " ", lowered)
     if re.search(r"\bjain\b", lowered):
         return "jain"
     if re.search(r"(?<!non )(?<!non-)\b(?:veg|vegetarian|vegan|shakahari)\b", lowered):

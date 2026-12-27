@@ -96,7 +96,11 @@ def search_restaurants(
         results.append(schemas.SearchHit(
             **_restaurant_fields(restaurant), eta_minutes=eta, matching_dishes=[_dish(d) for d in best]))
     results.sort(key=lambda h: (-h.rating, h.eta_minutes, h.id))
-    return schemas.SearchResult(restaurants=results[: max(1, min(limit, 20))])
+    note = None
+    if user.city.strip().lower() not in CITY_CENTRES:
+        served = ", ".join(c.title() for c in CITY_CENTRES)
+        note = f"Twiggy does not deliver in {user.city} yet. It serves {served}."
+    return schemas.SearchResult(restaurants=results[: max(1, min(limit, 20))], note=note)
 
 
 def get_menu(db: Session, user: User, restaurant_id: str) -> schemas.Menu:
@@ -216,11 +220,13 @@ def preview_order(db: Session, user: User) -> schemas.OrderPreview:
 
 def place_order(db: Session, user: User, confirmation_id: str,
                 confirm_high_value: bool = False) -> schemas.OrderOut:
-    cart = _checked_cart(db, user)
-    address = _delivery_address(user)
     preview = db.get(Preview, confirmation_id)
     if not preview or preview.user_id != user.id:
         raise DomainError("Invalid confirmation id. Call preview_order first.")
+    if preview.used:
+        raise DomainError("Confirmation id already used.")
+    cart = _checked_cart(db, user)
+    address = _delivery_address(user)
     if preview.expires_at < time.time():
         raise DomainError("Confirmation id expired. Call preview_order again.")
     if preview.cart_hash != _cart_hash(cart, address):

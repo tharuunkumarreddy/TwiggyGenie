@@ -100,3 +100,18 @@ def test_allergen_synonyms(client, login, said, stored):
 def test_old_city_names(client, login):
     auth = login(city="bangalore")
     assert client.get("/api/restaurants", headers=auth).json()["restaurants"]
+
+
+def test_unserved_city_says_so(client, login):
+    body = client.get("/api/restaurants", headers=login(city="Gurgaon")).json()
+    assert not body["restaurants"] and "does not deliver" in body["note"]
+
+
+def test_order_events_stream_until_final(client, login):
+    auth = login()
+    add(client, auth, dish_where(Restaurant.is_open).id)
+    order = place(client, auth, preview(client, auth)["confirmation_id"]).json()
+    client.post(f"/api/orders/{order['order_id']}/cancel", headers=auth)
+    body = client.get(f"/api/orders/{order['order_id']}/events", headers=auth).text
+    assert "CANCELLED" in body
+    assert client.get(f"/api/orders/{order['order_id']}/events", headers=login()).status_code == 400

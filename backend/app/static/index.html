@@ -35,6 +35,7 @@
 <body>
 <header>
   <h1>Twiggy Genie</h1>
+  <button id="profile" class="plain" hidden>Profile</button>
   <button id="reset" class="plain" hidden>New chat</button>
   <button id="logout" class="plain" hidden>Log out</button>
 </header>
@@ -54,6 +55,20 @@
   <button type="button" id="toggle" class="plain">Create an account</button>
   <div id="authError" class="muted"></div>
 </form>
+
+<dialog id="editor">
+  <form id="profileForm" style="display:grid;gap:10px;min-width:min(340px,80vw)">
+    <strong>Your profile</strong>
+    <label>Diet <select name="diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-vegetarian</option></select></label>
+    <label>Allergens <input name="allergens" placeholder="comma separated"></label>
+    <label>City <select name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select></label>
+    <label>Address <input name="address"></label>
+    <label>Default budget (₹) <input name="budget" type="number" min="1" required></label>
+    <button type="submit">Save</button>
+    <button type="button" class="plain" onclick="this.closest('dialog').close()">Close</button>
+    <div id="profileError" class="muted"></div>
+  </form>
+</dialog>
 
 <main id="app" hidden>
   <section class="panel">
@@ -76,7 +91,7 @@
 
 <script>
 const $ = id => document.getElementById(id);
-let token = localStorage.getItem("token"), signup = false, orderId = null, timer = null;
+let token = localStorage.getItem("token"), signup = false, orderId = null, watcher = null, spoken = false;
 
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
 const headers = () => ({ "Content-Type": "application/json", Authorization: "Bearer " + token });
@@ -91,10 +106,10 @@ async function api(path, options = {}) {
 
 function show() {
   const on = !!token;
-  $("auth").hidden = on; $("app").hidden = !on; $("reset").hidden = !on; $("logout").hidden = !on;
+  $("auth").hidden = on; $("app").hidden = !on; $("reset").hidden = !on; $("profile").hidden = !on; $("logout").hidden = !on;
   if (on) refreshCart().catch(() => {});
 }
-function logout() { token = null; localStorage.removeItem("token"); clearInterval(timer); orderId = null; $("log").replaceChildren(); show(); }
+function logout() { token = null; localStorage.removeItem("token"); watcher?.abort(); orderId = null; $("log").replaceChildren(); show(); }
 
 $("toggle").onclick = () => {
   signup = !signup; $("signupFields").hidden = !signup;
@@ -131,11 +146,29 @@ function renderOrder(order) {
   orderId = order.order_id;
   $("order").textContent = `${order.order_id} · ₹${order.total} · ${order.status.replaceAll("_", " ")}`;
   $("cancel").hidden = !["PLACED", "ACCEPTED"].includes(order.status);
-  if (["DELIVERED", "CANCELLED"].includes(order.status)) clearInterval(timer);
 }
-function follow(order) {
-  renderOrder(order); clearInterval(timer);
-  timer = setInterval(async () => { try { renderOrder(await api("/api/orders/" + orderId)); } catch { clearInterval(timer); } }, 5000);
+async function follow(order) {
+  watcher?.abort(); watcher = new AbortController();
+  renderOrder(order);
+  let last = order.status;
+  try {
+    const res = await fetch(`/api/orders/${order.order_id}/events`, { headers: headers(), signal: watcher.signal });
+    await readEvents(res, update => {
+      renderOrder(update);
+      if (update.status !== last) { last = update.status; add("bot", `Order ${update.order_id} is now ${update.status.replaceAll("_", " ").toLowerCase()}.`); }
+    });
+  } catch {}
+}
+async function readEvents(res, handle) {
+  const reader = res.body.getReader(), decoder = new TextDecoder();
+  let buffer = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const chunks = buffer.split("\n\n"); buffer = chunks.pop();
+    for (const chunk of chunks) await handle(JSON.parse(chunk.slice(6)));
+  }
 }
 $("cancel").onclick = async () => {
   try { renderOrder(await api(`/api/orders/${orderId}/cancel`, { method: "POST" })); }
@@ -160,23 +193,16 @@ async function send(message) {
     const res = await fetch("/api/chat", { method: "POST", headers: headers(), body: JSON.stringify({ message }) });
     if (res.status === 401) return logout();
     if (!res.ok) throw new Error("Request failed.");
-    const reader = res.body.getReader(), decoder = new TextDecoder();
-    let buffer = "";
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      const chunks = buffer.split("\n\n"); buffer = chunks.pop();
-      for (const chunk of chunks) {
-        const event = JSON.parse(chunk.slice(6));
-        if (event.type === "text") { bubble ??= add("bot", ""); bubble.textContent += event.text; $("log").scrollTop = $("log").scrollHeight; }
-        else if (event.type === "tool_call") { bubble = null; trace(event); }
-        else if (event.type === "tool_result") { trace(event); await refreshCart(); }
-        else if (event.type === "preview") $("confirm").hidden = false;
-        else if (event.type === "order") follow(event.data);
-        else if (event.type === "error") add("err", event.text);
-      }
-    }
+    await readEvents(res, async event => {
+      if (event.type === "text") { bubble ??= add("bot", ""); bubble.textContent += event.text; $("log").scrollTop = $("log").scrollHeight; }
+      else if (event.type === "tool_call") { bubble = null; trace(event); }
+      else if (event.type === "tool_result") { trace(event); await refreshCart(); }
+      else if (event.type === "preview") $("confirm").hidden = false;
+      else if (event.type === "order") follow(event.data);
+      else if (event.type === "error") add("err", event.text);
+    });
+    if (spoken && bubble && window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance(bubble.textContent));
+    spoken = false;
     await refreshCart();
   } catch (error) { add("err", error.message); }
   finally { $("go").disabled = false; }
@@ -186,13 +212,29 @@ $("send").onsubmit = e => { e.preventDefault(); const m = $("text").value.trim()
 $("confirm").onclick = () => send("yes");
 $("reset").onclick = async () => { await api("/api/chat", { method: "DELETE" }); $("log").replaceChildren(); $("confirm").hidden = true; };
 $("logout").onclick = logout;
+let saved = null;
+$("profile").onclick = async () => {
+  saved = await api("/api/profile");
+  const f = $("profileForm").elements;
+  for (const key of ["diet", "city", "address", "budget"]) f[key].value = saved[key];
+  f.allergens.value = saved.allergens.join(", ");
+  $("profileError").textContent = ""; $("editor").showModal();
+};
+$("profileForm").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target.elements;
+  const body = { ...saved, diet: f.diet.value, city: f.city.value, address: f.address.value, budget: Number(f.budget.value),
+    allergens: f.allergens.value.split(",").map(s => s.trim()).filter(Boolean) };
+  try { await api("/api/profile", { method: "PUT", body: JSON.stringify(body) }); $("editor").close(); await refreshCart(); }
+  catch (error) { $("profileError").textContent = error.message; }
+};
 
 const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (Speech) {
   $("mic").hidden = false;
   $("mic").onclick = () => {
     const rec = new Speech(); rec.lang = "en-IN";
-    rec.onresult = e => { $("text").value = e.results[0][0].transcript; $("text").focus(); };
+    rec.onresult = e => { $("text").value = e.results[0][0].transcript; spoken = true; $("text").focus(); };
     rec.start();
   };
 }
