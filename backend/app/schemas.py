@@ -36,6 +36,7 @@ class SearchHit(RestaurantOut):
 class SearchResult(BaseModel):
     restaurants: list[SearchHit]
     note: str | None = None
+    alternatives: list[SearchHit] = []
 
 
 class Menu(BaseModel):

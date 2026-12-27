@@ -14,7 +14,8 @@ class Settings(BaseSettings):
 
     llm_api_key: str = ""
     # Tried in order. Each has its own free-tier quota.
-    llm_models: str = "gemini-3.1-flash-lite,gemini-3-flash-preview,gemini-3.5-flash-lite"
+    llm_models: str = ("gemini-3.1-flash-lite,gemini-3.5-flash-lite,gemma-4-26b-a4b-it,g"
+                       "emini-3.6-flash,gemini-3.5-flash,gemini-3-flash-preview")
 
     @field_validator("database_url")
     @classmethod

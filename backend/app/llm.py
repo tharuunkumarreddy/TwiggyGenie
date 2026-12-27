@@ -1,6 +1,7 @@
 """Minimal Gemini client: streaming, tool calls, model rotation on rate limits."""
 import asyncio
 import json
+import logging
 import time
 
 import httpx
@@ -14,8 +15,13 @@ class LLMError(Exception):
     pass
 
 
+BUSY = ("The chat assistant is busy right now. You can still order from the Browse restaurants tab, "
+        "or try again in a minute.")
+log = logging.getLogger(__name__)
+
+
 _resting: dict[str, float] = {}  # model -> time before which it is skipped
-ATTEMPTS = 6
+ATTEMPTS = 8
 MAX_WAIT = 20  # seconds; covers per-minute limits, not daily ones
 
 
@@ -31,7 +37,7 @@ async def _pick() -> str:
         return ready[0]
     model = min(models, key=_resting.get)
     if _resting[model] - now > MAX_WAIT:
-        raise LLMError("The free language model quota is used up for now. Please try again later.")
+        raise LLMError(BUSY)
     await asyncio.sleep(max(0, _resting[model] - now))
     return model
 
@@ -57,7 +63,7 @@ async def stream(system: str, contents: list, tools: list):
                     if response.status_code != 200:
                         await response.aread()
                         problem = f"{model} returned {response.status_code}"
-                        if response.status_code not in (404, 429, 500, 503):
+                        if response.status_code not in (400, 404, 429, 500, 503):
                             raise LLMError(problem)
                         _resting[model] = time.monotonic() + _rest_seconds(response)
                         continue
@@ -79,7 +85,8 @@ async def stream(system: str, contents: list, tools: list):
                 _resting[model] = time.monotonic() + 3
                 if sent_text:
                     break
-    raise LLMError(f"The language model is unavailable ({problem}). Please try again.")
+    log.warning("all language models failed: %s", problem)
+    raise LLMError(BUSY)
 
 
 def _rest_seconds(response: httpx.Response) -> float:

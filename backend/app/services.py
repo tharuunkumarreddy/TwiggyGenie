@@ -5,7 +5,7 @@ import math
 import secrets
 import time
 
-from sqlalchemy import delete, or_, select, update
+from sqlalchemy import and_, delete, or_, select, update
 from sqlalchemy.orm import Session
 
 from . import schemas
@@ -58,6 +58,38 @@ def _get_restaurant(db: Session, restaurant_id: str) -> Restaurant:
     return restaurant
 
 
+def _name_matches(query: str):
+    """Every word must appear, in any order: "biryani chicken" finds "Hyderabadi Chicken Biryani"."""
+    words = [w.replace("biriyani", "biryani") for w in query.split()]
+    return or_(and_(*(Dish.name.ilike(f"%{w}%") for w in words)), Restaurant.name.ilike(f"%{query}%"))
+
+
+def _why_empty(db: Session, user: User, query: str | None, max_price: int | None,
+               veg_only: bool, exclude_allergens: list[str] | None) -> str:
+    """Say what ruled everything out, so an assistant can tell the user instead of guessing."""
+    stmt = select(Restaurant, Dish).join(Dish, Dish.restaurant_id == Restaurant.id).where(Restaurant.is_open)
+    if query:
+        stmt = stmt.where(_name_matches(query))
+    rows = db.execute(stmt).all()
+    what = f'"{query}"' if query else "that"
+    if not rows:
+        return f"Nothing called {what} is on any menu."
+    reasons = []
+    local = [d for r, d in rows if _same_city(user, r)]
+    if query and not local:
+        cities = ", ".join(sorted({r.city for r, _ in rows}))
+        reasons.append(f"No open restaurant in {user.city} sells {what}; it is sold only in {cities}.")
+    pool = local or [d for _, d in rows]
+    safe = [d for d in pool if not violations(user, d, exclude_allergens) and not (veg_only and d.veg_type != "veg")]
+    if query and not safe:
+        allergies = ", ".join([*user.allergens, *(exclude_allergens or [])]) or "none"
+        reasons.append(f"{what} does not fit this user's diet ({'veg' if veg_only else user.diet}) "
+                       f"or allergies ({allergies}). Only the user can change their profile.")
+    if safe and local and max_price is not None and min(d.price for d in safe) > max_price:
+        reasons.append(f"The cheapest suitable option is ₹{min(d.price for d in safe)}, above ₹{max_price}.")
+    return " ".join(reasons) or "No dish meets all the filters together. Relax price, time, spice or rating."
+
+
 def search_restaurants(
     db: Session, user: User, *, query: str | None = None, cuisine: str | None = None,
     veg_only: bool = False, max_price: int | None = None, min_rating: float | None = None,
@@ -71,7 +103,7 @@ def search_restaurants(
     if min_rating is not None:
         stmt = stmt.where(Restaurant.rating >= min_rating)
     if query:
-        stmt = stmt.where(or_(Dish.name.ilike(f"%{query}%"), Restaurant.name.ilike(f"%{query}%")))
+        stmt = stmt.where(_name_matches(query))
     if veg_only:
         stmt = stmt.where(Dish.veg_type == "veg")
     if max_price is not None:
@@ -97,10 +129,23 @@ def search_restaurants(
             **_restaurant_fields(restaurant), eta_minutes=eta, matching_dishes=[_dish(d) for d in best]))
     results.sort(key=lambda h: (-h.rating, h.eta_minutes, h.id))
     note = None
+    if not results and user.city.strip().lower() in CITY_CENTRES:
+        note = _why_empty(db, user, query, max_price, veg_only, exclude_allergens)
     if user.city.strip().lower() not in CITY_CENTRES:
         served = ", ".join(c.title() for c in CITY_CENTRES)
         note = f"Twiggy does not deliver in {user.city} yet. It serves {served}."
-    return schemas.SearchResult(restaurants=results[: max(1, min(limit, 20))], note=note)
+    alternatives = []
+    if not results and query and user.city.strip().lower() in CITY_CENTRES:
+        # Closest safe options: the same price limit, matching any one word ("chicken"), then anything.
+        for word, spice in [(w, min_spice) for w in query.split()] + [(None, min_spice), (None, None)]:
+            alternatives = search_restaurants(
+                db, user, query=word if word != query else None, veg_only=veg_only, max_price=max_price,
+                min_spice=spice, max_eta_minutes=max_eta_minutes, exclude_allergens=exclude_allergens,
+                limit=3).restaurants
+            if alternatives:
+                break
+    return schemas.SearchResult(restaurants=results[: max(1, min(limit, 20))], note=note,
+                                alternatives=alternatives)
 
 
 def get_menu(db: Session, user: User, restaurant_id: str) -> schemas.Menu:

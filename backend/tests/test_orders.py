@@ -115,3 +115,28 @@ def test_order_events_stream_until_final(client, login):
     body = client.get(f"/api/orders/{order['order_id']}/events", headers=auth).text
     assert "CANCELLED" in body
     assert client.get(f"/api/orders/{order['order_id']}/events", headers=login()).status_code == 400
+
+
+@pytest.mark.parametrize("profile,expected", [
+    (dict(diet="veg"), ["sold only in", "diet (veg)"]),
+    (dict(diet="nonveg"), ["sold only in"]),
+])
+def test_empty_search_says_why(client, login, profile, expected):
+    body = client.get("/api/restaurants", params={"query": "chicken biryani"}, headers=login(**profile)).json()
+    assert not body["restaurants"]
+    for text in expected:
+        assert text in body["note"]
+
+
+def test_search_words_in_any_order(client, login):
+    body = client.get("/api/restaurants", params={"query": "biriyani chicken", "max_price": 300},
+                      headers=login(city="Mumbai")).json()
+    assert body["restaurants"]
+
+
+def test_empty_search_offers_safe_alternatives(client, login):
+    body = client.get("/api/restaurants", params={"query": "chicken biryani", "max_price": 300},
+                      headers=login(diet="nonveg")).json()
+    dishes = [d for r in body["alternatives"] for d in r["matching_dishes"]]
+    assert dishes and all(d["price"] <= 300 for d in dishes)
+    assert any("Chicken" in d["name"] for d in dishes)
