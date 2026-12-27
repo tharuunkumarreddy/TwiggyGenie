@@ -2,6 +2,10 @@
 
 Food ordering for any AI assistant over MCP.
 
+**Live:** https://twiggy-genie-2k0k.onrender.com ([API docs](https://twiggy-genie-2k0k.onrender.com/docs)), MCP endpoint `/mcp`.
+The free host sleeps when idle, so the first request can take about a minute.
+To test the live server, use this base URL in place of `http://localhost:8000` below.
+
 ## Setup
 ```bash
 python -m venv .venv
