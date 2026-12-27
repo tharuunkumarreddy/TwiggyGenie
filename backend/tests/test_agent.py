@@ -106,3 +106,11 @@ def test_over_budget_needs_two_yeses(client, login, monkeypatch):
     ("I am vegetarian. Something for my friend too", "veg"), ("jain lunch", "jain")])
 def test_stated_diet(text, expected):
     assert stated_diet(text) == expected
+
+
+def test_code_previews_when_the_model_forgets(client, login, monkeypatch):
+    auth = login(budget=900)
+    script(monkeypatch, call("add_to_cart", dish_id="D0001"), [{"text": "Say yes?"}])
+    events = say(client, auth, "one dosa")
+    assert [e for e in events if e["type"] == "preview"]
+    assert [e for e in say(client, auth, "yes") if e["type"] == "order"]

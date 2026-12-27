@@ -35,6 +35,8 @@ How to work:
   clarifying question and do nothing else.
 - Otherwise act: search, add the best match to the cart, then call preview_order, show the cart with
   total and delivery time, and ask the user to reply "yes" to order.
+- Call preview_order again after every cart change.
+- Going over the default budget is allowed: say so, and the app asks the user to confirm twice.
 - You cannot place orders. The app places the order when the user replies yes. Never say an order is
   placed unless a message from the app says so.
 - Spice runs 0-5: use min_spice=3 for "spicy". max_price is per dish; check the cart total yourself.
@@ -121,6 +123,12 @@ def _past_orders(user: User) -> str:
     return "\n".join(lines) or "none yet"
 
 
+def _pending(user: User, state: dict, preview: dict) -> dict:
+    """What code needs to remember so that the next yes can place this exact cart."""
+    return {"id": preview["confirmation_id"], "total": preview["cart"]["total"], "asked_twice": False,
+            "limit": state["budget"] or user.budget}
+
+
 async def run(user: User, token: str, message: str):
     """Handle one user message, yielding events for the UI and the eval script."""
     try:
@@ -158,6 +166,7 @@ async def _run(user: User, token: str, message: str):
             system = SYSTEM.format(time=now, past=_past_orders(user), diet=stricter_diet(user.diet, state.get("diet")), city=user.city, budget=user.budget,
                                    allergens=", ".join(sorted({*user.allergens, *state["allergens"]})) or "none")
 
+            cart_changed = False
             for _ in range(MAX_STEPS):
                 parts, usage = [], {}
                 async for kind, value in llm.stream(system, state["history"], tools):
@@ -197,16 +206,30 @@ async def _run(user: User, token: str, message: str):
                     ok, data = (False, {"error": refusal}) if refusal else await _call(client, name, args)
                     yield {"type": "tool_result", "name": name, "ok": ok, "data": data}
                     if name == "preview_order" and ok:
-                        state["pending"] = {"id": data["confirmation_id"], "total": data["cart"]["total"], "asked_twice": False,
-                                            "limit": state["budget"] or user.budget}
+                        cart_changed = False
+                        state["pending"] = _pending(user, state, data)
                         yield {"type": "preview", "data": data}
-                    elif name in ("add_to_cart",) and ok:
+                    elif name == "add_to_cart" and ok:
+                        cart_changed = True
                         state["pending"] = None  # the previewed cart no longer exists
                     response = {"name": name, "response": data}
                     if "id" in call:
                         response["id"] = call["id"]
                     responses.append({"functionResponse": response})
                 state["history"].append({"role": "user", "parts": responses})
+
+            # Never leave a changed cart without a preview: the user's yes must have something to confirm.
+            if cart_changed:
+                _, cart = await _call(client, "view_cart", {})
+                if cart["items"] and not _cart_problem(user, state, cart):
+                    ok, data = await _call(client, "preview_order", {})
+                    if ok:
+                        state["pending"] = _pending(user, state, data)
+                        yield {"type": "preview", "data": data}
+                        lines = ", ".join(f"{i['quantity']} x {i['name']}" for i in data["cart"]["items"])
+                        note = f'Cart: {lines}. Total ₹{data["cart"]["total"]}. Reply "yes" to order.'
+                        state["history"].append({"role": "model", "parts": [{"text": note}]})
+                        yield {"type": "text", "text": "\n\n" + note}
             _save(user.id, state)
 
 
