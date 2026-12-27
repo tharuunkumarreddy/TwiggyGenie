@@ -22,7 +22,7 @@ API docs: http://localhost:8000/docs
 
 ## Evals
 `python evals/run_evals.py` (needs `LLM_API_KEY` in `.env`; uses a throwaway database).
-Latest run: 36/40 task success, 0 constraint violations. Details in [evals/results.md](evals/results.md).
+Latest run: 35/40 task success, 0 constraint violations. Details in [evals/results.md](evals/results.md).
 
 ## Deploy (Render)
 New > Blueprint, pick this repo, then enter `DATABASE_URL` and `LLM_API_KEY` when asked.
@@ -68,3 +68,4 @@ End-to-end check against a running server: `python backend/tests/mcp_check.py`
 - Claude Code: MCP server and end-to-end check.
 - Claude Code: Genie agent, web page, eval script and deployment config.
 - Claude Code: live end-to-end testing; fixed allergen synonyms, old city names, and chat-stated diet and delivery time.
+- Claude Code: model rotation on rate limits, code-enforced cart preview, and prompt tuning against the sample intents.
