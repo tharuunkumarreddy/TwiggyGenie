@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Twiggy Genie</title>
 <style>
-  :root { --brand:#f2600c; --brand-dark:#c94c05; --ink:#1c1c28; --muted:#6b7080; --line:#eceef2; --bg:#f6f6f8; --veg:#15803d; --non:#b91c1c; }
+  :root { --brand:#f2600c; --brand-dark:#c94c05; --ink:#1c1c28; --muted:#6b7080; --line:#f3ddcd; --bg:#fff1e6; --veg:#15803d; --non:#b91c1c; }
   * { box-sizing:border-box; }
-  body { margin:0; font:15px/1.45 "Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+  body { margin:0; font:15px/1.45 "Segoe UI",system-ui,sans-serif; background:linear-gradient(150deg,#ffe3cf 0%,#fff1e6 45%,#eaf6e6 100%) fixed, var(--bg); color:var(--ink); min-height:100vh; }
   [hidden] { display:none !important; }
   button { font:inherit; font-weight:600; border:0; border-radius:10px; padding:9px 14px; background:var(--brand); color:#fff; cursor:pointer; }
   button:hover { background:var(--brand-dark); }
@@ -18,19 +18,19 @@
   input:focus, select:focus { outline:2px solid #ffd3b8; border-color:var(--brand); }
   .muted { color:var(--muted); font-size:13px; }
 
-  header { position:sticky; top:0; z-index:5; display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:12px 24px; background:#fff; border-bottom:1px solid var(--line); }
+  header { position:sticky; top:0; z-index:5; display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:12px 24px; background:linear-gradient(90deg,#fff3e9,#ffe6d3); border-bottom:1px solid var(--line); }
   .logo { font-size:21px; font-weight:800; color:var(--brand); margin-right:8px; }
   #chips { display:flex; gap:6px; flex-wrap:wrap; flex:1; }
-  .chip { font-size:12.5px; background:#fff3ec; color:#9a3b06; border-radius:999px; padding:4px 10px; }
+  .chip { font-size:12.5px; background:#fff; color:#9a3b06; border-radius:999px; padding:4px 10px; }
 
   #welcome { display:grid; grid-template-columns:1.1fr 1fr; gap:48px; max-width:980px; margin:56px auto; padding:0 20px; align-items:center; }
   #welcome h1 { font-size:40px; line-height:1.15; margin:0 0 14px; }
   #welcome h1 em { color:var(--brand); font-style:normal; }
   #welcome ul { padding-left:18px; color:var(--muted); }
-  #auth { background:#fff; border-radius:18px; padding:24px; display:grid; gap:10px; box-shadow:0 12px 40px rgba(20,20,40,.08); }
+  #auth { background:#fffaf6; border-radius:18px; padding:24px; display:grid; gap:10px; box-shadow:0 12px 40px rgba(20,20,40,.08); }
 
   #app { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:18px; max-width:1240px; margin:18px auto; padding:0 18px; align-items:start; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:16px; }
+  .card { background:#fffaf6; box-shadow:0 8px 24px rgba(160,80,20,.07); border:1px solid var(--line); border-radius:16px; }
   .tabs { display:flex; gap:6px; margin-bottom:12px; }
   .tabs button { background:#fff; color:var(--muted); border:1px solid var(--line); }
   .tabs button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
@@ -40,7 +40,7 @@
   #log > * { flex-shrink:0; }
   .msg { max-width:82%; padding:11px 14px; border-radius:16px; white-space:pre-wrap; }
   .user { align-self:flex-end; background:var(--brand); color:#fff; border-bottom-right-radius:4px; }
-  .bot { align-self:flex-start; background:#f2f3f6; border-bottom-left-radius:4px; }
+  .bot { align-self:flex-start; background:#ffeee0; border-bottom-left-radius:4px; }
   .err { align-self:flex-start; background:#fee2e2; color:#991b1b; }
   details { font-size:12.5px; color:var(--muted); }
   pre { white-space:pre-wrap; word-break:break-word; margin:4px 0; max-height:200px; overflow:auto; }
@@ -61,7 +61,7 @@
   .restaurant { border-top:1px solid var(--line); padding:14px 0; }
   .restaurant > div:first-child { display:flex; justify-content:space-between; gap:10px; align-items:center; margin-bottom:10px; }
 
-  #side { padding:18px; position:sticky; top:76px; }
+  #side { background:linear-gradient(180deg,#fff6ec,#fffaf6); padding:18px; position:sticky; top:76px; }
   #side h3 { margin:0 0 8px; font-size:16px; }
   .row { display:flex; justify-content:space-between; gap:10px; align-items:center; padding:8px 0; border-bottom:1px dashed var(--line); }
   .qty { display:inline-flex; align-items:center; gap:8px; white-space:nowrap; }
