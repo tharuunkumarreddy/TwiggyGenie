@@ -58,8 +58,16 @@ def _get_restaurant(db: Session, restaurant_id: str) -> Restaurant:
     return restaurant
 
 
+# Words people use for a kind of food that appears in no dish name.
+_DESSERTS = ["jamun", "rasmalai", "custard", "brownie", "chikki"]
+_CATEGORIES = {"dessert": _DESSERTS, "desserts": _DESSERTS, "sweet": _DESSERTS, "sweets": _DESSERTS,
+               "sweet dish": _DESSERTS}
+
+
 def _name_matches(query: str):
     """Every word must appear, in any order: "biryani chicken" finds "Hyderabadi Chicken Biryani"."""
+    if category := _CATEGORIES.get(query.strip().lower()):
+        return or_(*(Dish.name.ilike(f"%{name}%") for name in category))
     words = [w.replace("biriyani", "biryani") for w in query.split()]
     return or_(and_(*(Dish.name.ilike(f"%{w}%") for w in words)), Restaurant.name.ilike(f"%{query}%"))
 

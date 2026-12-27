@@ -148,3 +148,22 @@ def test_order_history_is_private(client, login):
     order = place(client, auth, preview(client, auth)["confirmation_id"]).json()
     assert [o["order_id"] for o in client.get("/api/orders", headers=auth).json()] == [order["order_id"]]
     assert client.get("/api/orders", headers=login()).json() == []
+
+
+def test_sign_up_and_log_in(client):
+    account = {"email": "new@twiggy.test", "password": "test-password-1"}
+    profile = {"diet": "veg", "city": "Pune", "address": "1 Test Road", "allergens": ["peanut"], "budget": 400}
+    assert client.post("/api/auth/signup", json={**account, **profile}).status_code == 200
+    assert client.post("/api/auth/signup", json={**account, **profile}).status_code == 409
+    token = client.post("/api/auth/login", json=account).json()["token"]
+    saved = client.get("/api/profile", headers={"Authorization": f"Bearer {token}"}).json()
+    assert saved["address"] == "1 Test Road" and saved["budget"] == 400
+    assert client.post("/api/auth/login", json={**account, "password": "wrong-password"}).status_code == 401
+
+
+@pytest.mark.parametrize("word", ["dessert", "Desserts", "sweet dish"])
+def test_dessert_search_finds_desserts(client, login, word):
+    body = client.get("/api/restaurants", params={"query": word, "max_price": 150},
+                      headers=login(diet="veg", allergens=["tree_nut"], city="Delhi")).json()
+    names = [d["name"] for r in body["restaurants"] for d in r["matching_dishes"]]
+    assert names and not any("Puri" in n for n in names)

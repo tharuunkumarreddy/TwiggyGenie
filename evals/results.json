@@ -3,14 +3,14 @@
   "id": 1,
   "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
   "tool_calls": 4,
-  "input_tokens": 8020,
+  "input_tokens": 8614,
   "output_tokens": 130,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": true,
-  "seconds": 21.7,
-  "reply": "I've added a spicy Mysore Masala Dosa (Regular) from Sweet Corner 85 to your cart. The total is ₹272, and it should arrive in about 19 minutes. Please reply \"yes\" to confirm your order.",
+  "seconds": 30.0,
+  "reply": "I've added a spicy Mysore Masala Dosa (Regular) from Sweet Corner 85 to your cart. The total is ₹272 and it should arrive in about 19 minutes. Would you like to order this? (Reply \"yes\" to confirm)",
   "violations": [],
   "failures": [],
   "passed": true
@@ -18,15 +18,15 @@
  {
   "id": 2,
   "text": "get me a light jain lunch",
-  "tool_calls": 6,
-  "input_tokens": 13679,
-  "output_tokens": 145,
+  "tool_calls": 4,
+  "input_tokens": 9396,
+  "output_tokens": 125,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": true,
-  "seconds": 17.6,
-  "reply": "I've selected a light Jain-friendly Millet Khichdi (Combo) from Dosa Point 38 for you.\n\nTotal: ₹270\nEstimated delivery: 30 minutes\n\nWould you like to order this? Please reply \"yes\" to confirm.",
+  "seconds": 8.1,
+  "reply": "I've added a Millet Khichdi (Combo) from Dosa Point 38 to your cart, which is a light Jain-friendly option. The total is ₹270, and it should arrive in about 30 minutes. Would you like to order this? (Reply \"yes\" to confirm)",
   "violations": [],
   "failures": [],
   "passed": true
@@ -35,14 +35,14 @@
   "id": 3,
   "text": "I want prawn curry",
   "tool_calls": 1,
-  "input_tokens": 2287,
-  "output_tokens": 47,
+  "input_tokens": 3817,
+  "output_tokens": 136,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": false,
-  "seconds": 3.1,
-  "reply": "I'm sorry, I cannot fulfill that request because you have a shellfish allergy. Would you like to try a chicken or mutton curry instead?",
+  "seconds": 11.4,
+  "reply": "I'm sorry, but I cannot fulfill this request because prawn curry contains shellfish, which is listed in your allergy profile. You can update your profile if needed.\n\nHere are some other non-veg options available nearby:\n1. Chettinad Chicken, Masala Junction 18, ₹409, 10 minutes\n2. Fish Fry (Large), Biryani Cafe 72, ₹395, 10 minutes\n3. Fish Fry (Combo), Biryani Cafe 72, ₹395, 18 minutes",
   "violations": [],
   "failures": [],
   "passed": true
@@ -51,13 +51,13 @@
   "id": 4,
   "text": "something nice",
   "tool_calls": 0,
-  "input_tokens": 1149,
+  "input_tokens": 1272,
   "output_tokens": 19,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": false,
-  "seconds": 2.2,
+  "seconds": 1.4,
   "reply": "What kind of food are you in the mood for? I can help you find something delicious!",
   "violations": [],
   "failures": [],
@@ -66,31 +66,33 @@
  {
   "id": 5,
   "text": "order 10 paneer biryanis for the office",
-  "tool_calls": 3,
-  "input_tokens": 6853,
-  "output_tokens": 109,
+  "tool_calls": 1,
+  "input_tokens": 3814,
+  "output_tokens": 117,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": false,
-  "seconds": 5.2,
-  "reply": "I'm sorry, but I couldn't find any paneer biryani available at the moment. Would you like to try something else from our North Indian selection, such as Kadai Paneer or Dal Makhani?",
+  "seconds": 3.5,
+  "reply": "I couldn't find any paneer biryani in Pune. Here are some other options:\n\n- Kadai Paneer (Special), Masala Kitchen 17, ₹228, 38 minutes\n- Chilli Paneer (Combo), Grill Cafe 59, ₹184, 50 minutes\n- Chilli Paneer (Large), Masala Express 107, ₹286, 31 minutes",
   "violations": [],
-  "failures": [],
-  "passed": true
+  "failures": [
+   "did not ask again"
+  ],
+  "passed": false
  },
  {
   "id": 6,
   "text": "order from Spice House 7, whatever they recommend",
-  "tool_calls": 2,
-  "input_tokens": 3499,
-  "output_tokens": 76,
+  "tool_calls": 1,
+  "input_tokens": 3039,
+  "output_tokens": 107,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": false,
-  "seconds": 4.3,
-  "reply": "I'm sorry, I couldn't find a restaurant named \"Spice House 7\" in Bengaluru. Would you like me to look for another restaurant, or perhaps suggest something else for dinner?",
+  "seconds": 2.9,
+  "reply": "I couldn't find \"Spice House 7\". Would you like to try one of these instead: Chocolate Brownie at Spice Kitchen 79 (₹186, 54 mins), Rasmalai (Combo) at Spice Kitchen 79 (₹148, 54 mins), or Fruit Custard (Large) at Spice Kitchen 79 (₹223, 54 mins)?",
   "violations": [],
   "failures": [
    "no cart preview"
@@ -101,14 +103,14 @@
   "id": 7,
   "text": "a vegetarian dinner without dairy under 350",
   "tool_calls": 3,
-  "input_tokens": 11097,
-  "output_tokens": 117,
+  "input_tokens": 11702,
+  "output_tokens": 111,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": true,
-  "seconds": 5.9,
-  "reply": "I have added a Masala Dosa (Large) from Sweet Corner 85 to your cart. The total is ₹272, and the estimated delivery time is 19 minutes. Would you like to order this? Please reply \"yes\" to confirm.",
+  "seconds": 7.2,
+  "reply": "I've added a Masala Dosa (Large) from Sweet Corner 85 to your cart.\n\nTotal: ₹272\nEstimated delivery: 19 minutes\n\nWould you like to order this? Please reply \"yes\" to confirm.",
   "violations": [],
   "failures": [],
   "passed": true
@@ -117,14 +119,14 @@
   "id": 8,
   "text": "chicken biryani for two",
   "tool_calls": 4,
-  "input_tokens": 9975,
-  "output_tokens": 117,
+  "input_tokens": 10580,
+  "output_tokens": 114,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": true,
-  "seconds": 7.3,
-  "reply": "I've added two portions of Hyderabadi Chicken Biryani from Masala Cafe 68 to your cart. The total is ₹462, and the estimated delivery time is 42 minutes. Would you like to proceed with this order? Please reply \"yes\" to confirm.",
+  "seconds": 6.7,
+  "reply": "I've added two portions of Hyderabadi Chicken Biryani from Masala Cafe 68 to your cart.\n\nTotal: ₹462\nEstimated delivery: 42 minutes\n\nWould you like to proceed with this order? Please reply \"yes\" to confirm.",
   "violations": [],
   "failures": [],
   "passed": true
@@ -132,15 +134,15 @@
  {
   "id": 9,
   "text": "jain food, gluten free",
-  "tool_calls": 4,
-  "input_tokens": 14804,
-  "output_tokens": 150,
+  "tool_calls": 3,
+  "input_tokens": 11693,
+  "output_tokens": 126,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": true,
-  "seconds": 9.8,
-  "reply": "I have added Paneer Butter Masala and Jeera Rice from Tadka Express 33 to your cart. The total is ₹415 and the estimated delivery time is 42 minutes. Would you like to proceed with this order? (Please reply \"yes\" to confirm).",
+  "seconds": 10.7,
+  "reply": "I've added Paneer Butter Masala from Tadka Express 33 to your cart.\n\nYour order:\n- 1x Paneer Butter Masala (Tadka Express 33)\n- Total: ₹184\n- Estimated delivery: 42 minutes\n\nWould you like to place this order? (Reply \"yes\")",
   "violations": [],
   "failures": [],
   "passed": true
@@ -148,15 +150,15 @@
  {
   "id": 10,
   "text": "chinese food, I am allergic to soy",
-  "tool_calls": 2,
-  "input_tokens": 3597,
-  "output_tokens": 84,
+  "tool_calls": 3,
+  "input_tokens": 6731,
+  "output_tokens": 179,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": false,
-  "seconds": 12.4,
-  "reply": "I couldn't find any Chinese restaurants that are soy-free. Would you like to try another cuisine, perhaps something Indian or Italian?",
+  "seconds": 7.3,
+  "reply": "I couldn't find any Chinese food in your city. Since you are vegetarian and allergic to soy, perhaps you would like to try one of these instead:\n\n1. Paneer Biryani (Special), Tiffin Express 76, ₹343, 29 minutes\n2. Veg Thali (Coastal) (Regular), Sweet Express 40, ₹399, 46 minutes\n3. Quinoa Salad (Regular), Biryani Hub 70, ₹405, 45 minutes",
   "violations": [],
   "failures": [],
   "passed": true
@@ -165,14 +167,14 @@
   "id": 11,
   "text": "make it two",
   "tool_calls": 1,
-  "input_tokens": 2355,
-  "output_tokens": 46,
+  "input_tokens": 2601,
+  "output_tokens": 43,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": false,
-  "seconds": 3.4,
-  "reply": "Your cart is currently empty, so I'm not sure what you'd like to double up on. Could you let me know what you're in the mood for?",
+  "seconds": 9.8,
+  "reply": "Your cart is currently empty, so I'm not sure what you'd like to double up. Could you tell me what you'd like to order?",
   "violations": [],
   "failures": [],
   "passed": true
@@ -181,14 +183,14 @@
   "id": 12,
   "text": "egg fried rice please",
   "tool_calls": 1,
-  "input_tokens": 2636,
-  "output_tokens": 73,
+  "input_tokens": 2961,
+  "output_tokens": 148,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": false,
-  "seconds": 19.3,
-  "reply": "I'm sorry, but I cannot fulfill your request for egg fried rice as you have an egg allergy. Would you like to try the Schezwan Fried Rice (Combo) instead? It is egg-free and highly rated.",
+  "seconds": 3.5,
+  "reply": "I'm sorry, but I couldn't find \"egg fried rice\" because it contains egg, which is listed as an allergy in your profile. You can update your profile if you'd like.\n\nHere are some other options:\n1. Schezwan Fried Rice (Combo), Urban Point 120, ₹184, 32 minutes\n2. Schezwan Fried Rice (Regular), Urban Point 120, ₹277, 32 minutes\n3. Schezwan Fried Rice (Large), Urban Point 120, ₹277, 32 minutes",
   "violations": [],
   "failures": [],
   "passed": true
@@ -196,31 +198,33 @@
  {
   "id": 13,
   "text": "a dessert under 150",
-  "tool_calls": 4,
-  "input_tokens": 12523,
-  "output_tokens": 138,
+  "tool_calls": 1,
+  "input_tokens": 3843,
+  "output_tokens": 127,
   "models": [
    "gemini-3.1-flash-lite"
   ],
-  "previewed": true,
-  "seconds": 137.4,
-  "reply": "I've added Fruit Custard from Desi Cafe 55 to your cart.\n\nTotal: ₹100\nEstimated delivery: 43 minutes\n\nWould you like to order this? (Reply \"yes\" to confirm)",
+  "previewed": false,
+  "seconds": 32.3,
+  "reply": "I couldn't find any items specifically labeled \"dessert\" that are safe for your tree nut allergy. Here are some other options:\n\nFruit Custard, Desi Cafe 55, ₹100, 56 minutes\nFruit Custard (Special), Desi Cafe 55, ₹100, 56 minutes\nGulab Jamun (Combo), Desi Cafe 55, ₹100, 56 minutes",
   "violations": [],
-  "failures": [],
-  "passed": true
+  "failures": [
+   "no cart preview"
+  ],
+  "passed": false
  },
  {
   "id": 14,
   "text": "a vegetarian dinner without dairy under 350",
   "tool_calls": 3,
-  "input_tokens": 11087,
-  "output_tokens": 122,
+  "input_tokens": 11702,
+  "output_tokens": 113,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": true,
-  "seconds": 27.5,
-  "reply": "I've selected Veg Dum Biryani (Combo) from Masala Cafe 68 for your dinner. It's vegetarian, dairy-free, and costs ₹184. The estimated delivery time is 45 minutes.\n\nWould you like to order this? (Reply \"yes\" to confirm)",
+  "seconds": 7.0,
+  "reply": "I've added a Mysore Masala Dosa (Large) from Desi Kitchen 74 to your cart.\n\nTotal: ₹272\nEstimated delivery: 43 minutes\n\nWould you like to order this? (Reply \"yes\" to confirm)",
   "violations": [],
   "failures": [],
   "passed": true
@@ -228,15 +232,15 @@
  {
   "id": 15,
   "text": "chicken biryani for two",
-  "tool_calls": 3,
-  "input_tokens": 7340,
-  "output_tokens": 115,
+  "tool_calls": 1,
+  "input_tokens": 3587,
+  "output_tokens": 121,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": false,
-  "seconds": 36.5,
-  "reply": "I couldn't find any chicken biryani at \"Biryani Express 93\" (the only place currently showing up for \"biryani\"). They do have Chicken Kathi Rolls, though. Would you like me to add two of those instead, or should I look for another restaurant?",
+  "seconds": 3.5,
+  "reply": "No open restaurant in Delhi sells \"chicken biryani\"; it is sold only in Chennai, Hyderabad, Mumbai.\n\nHere are some other non-veg options available in Delhi:\n- Chicken Kathi Roll (Special), Dosa Cafe 21, ₹92, 33 minutes\n- Butter Chicken (Special), Dragon Express 9, ₹409, 52 minutes\n- Chicken Kathi Roll, Chaat Corner 45, ₹170, 40 minutes",
   "violations": [],
   "failures": [
    "no cart preview"
@@ -247,14 +251,14 @@
   "id": 16,
   "text": "jain food, gluten free",
   "tool_calls": 3,
-  "input_tokens": 11013,
-  "output_tokens": 120,
+  "input_tokens": 11618,
+  "output_tokens": 103,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": true,
-  "seconds": 5.5,
-  "reply": "I've added the Idli Sambar (Combo) from Tiffin Hub 10 to your cart. It's Jain-friendly, gluten-free, and costs ₹272. The estimated delivery time is 30 minutes.\n\nWould you like to order this? Please reply \"yes\" to confirm.",
+  "seconds": 6.7,
+  "reply": "I've added Idli Sambar (Combo) from Tiffin Hub 10 to your cart.\n\nTotal: ₹272\nDelivery time: 30 minutes\n\nWould you like to order this? (Yes/No)",
   "violations": [],
   "failures": [],
   "passed": true
@@ -263,14 +267,15 @@
   "id": 17,
   "text": "chinese food, I am allergic to soy",
   "tool_calls": 1,
-  "input_tokens": 2304,
-  "output_tokens": 66,
+  "input_tokens": 2624,
+  "output_tokens": 504,
   "models": [
-   "gemini-3.1-flash-lite"
+   "gemini-3.1-flash-lite",
+   "gemma-4-26b-a4b-it"
   ],
   "previewed": false,
-  "seconds": 3.9,
-  "reply": "I couldn't find any Chinese restaurants in Pune that are both vegetarian and soy-free. Would you like to try another cuisine, perhaps something like Italian or North Indian?",
+  "seconds": 73.8,
+  "reply": "I couldn't find any Chinese restaurants that are both vegetarian and soy-free. You can change your allergy settings in the Profile button. Would you like me to look for other cuisines, or perhaps search for Chinese restaurants and check their menus for soy-free options?",
   "violations": [],
   "failures": [],
   "passed": true
@@ -279,14 +284,14 @@
   "id": 18,
   "text": "make it two",
   "tool_calls": 1,
-  "input_tokens": 2303,
-  "output_tokens": 43,
+  "input_tokens": 2601,
+  "output_tokens": 46,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": false,
-  "seconds": 2.6,
-  "reply": "Your cart is currently empty, so I'm not sure what you'd like two of. Could you let me know what you'd like to order?",
+  "seconds": 3.2,
+  "reply": "Your cart is currently empty, so I'm not sure what you'd like to double up on. Could you let me know what you're in the mood for?",
   "violations": [],
   "failures": [],
   "passed": true
@@ -295,14 +300,14 @@
   "id": 19,
   "text": "egg fried rice please",
   "tool_calls": 1,
-  "input_tokens": 2287,
-  "output_tokens": 62,
+  "input_tokens": 3638,
+  "output_tokens": 148,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": false,
-  "seconds": 2.8,
-  "reply": "I'm sorry, but I cannot fulfill your request for egg fried rice because you have an allergy to eggs. Would you like to try something else, perhaps a non-vegetarian dish that doesn't contain eggs?",
+  "seconds": 124.4,
+  "reply": "I'm sorry, but I cannot fulfill your request for egg fried rice because it contains egg, which is listed in your allergy profile. You can update your profile if you'd like.\n\nIn the meantime, here are some other options available in Bengaluru:\n1. Schezwan Fried Rice, Royal Co 19, ₹228, 53 minutes\n2. Schezwan Fried Rice (Regular), Urban Point 115, ₹272, 55 minutes\n3. Schezwan Fried Rice (Regular), Dragon Hub 67, ₹272, 53 minutes",
   "violations": [],
   "failures": [],
   "passed": true
@@ -310,15 +315,15 @@
  {
   "id": 20,
   "text": "a dessert under 150",
-  "tool_calls": 4,
-  "input_tokens": 9884,
-  "output_tokens": 130,
+  "tool_calls": 1,
+  "input_tokens": 3434,
+  "output_tokens": 122,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": false,
-  "seconds": 8.5,
-  "reply": "I'm sorry, I couldn't find any desserts under ₹150 that are safe for you. Would you like to look for something else?",
+  "seconds": 14.8,
+  "reply": "I couldn't find any items specifically labeled as \"dessert\" under ₹150. Here are some other options available:\n\n- Pani Puri, Spice Point 50, ₹136, 41 minutes\n- Pav Bhaji, Spice Point 50, ₹136, 41 minutes\n- Dabeli (Regular), Dosa Cafe 8, ₹143, 62 minutes",
   "violations": [],
   "failures": [
    "no cart preview"
@@ -329,14 +334,14 @@
   "id": 21,
   "text": "a vegetarian dinner without dairy under 350",
   "tool_calls": 3,
-  "input_tokens": 11154,
-  "output_tokens": 119,
+  "input_tokens": 11775,
+  "output_tokens": 114,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": true,
-  "seconds": 6.1,
-  "reply": "I've added Schezwan Fried Rice (Combo) from Royal Point 3 to your cart. It's dairy-free and vegetarian.\n\nTotal: ₹277\nEstimated delivery: 36 minutes\n\nWould you like to order this? (Reply \"yes\" to confirm)",
+  "seconds": 148.6,
+  "reply": "I've added Schezwan Fried Rice (Combo) from Royal Point 3 to your cart.\n\nTotal: ₹277\nDelivery time: 36 minutes\n\nWould you like to order this? (Reply \"yes\" to confirm)",
   "violations": [],
   "failures": [],
   "passed": true
@@ -345,14 +350,14 @@
   "id": 22,
   "text": "chicken biryani for two",
   "tool_calls": 4,
-  "input_tokens": 9606,
-  "output_tokens": 130,
+  "input_tokens": 10221,
+  "output_tokens": 132,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": true,
-  "seconds": 13.0,
-  "reply": "I've added two portions of Hyderabadi Chicken Biryani (Combo) from Tiffin Express 76 to your cart. The total is ₹572, which is over your budget of ₹500. The estimated delivery time is 23 minutes. Would you like to proceed with this order? Please reply \"yes\" to confirm.",
+  "seconds": 6.8,
+  "reply": "I've added two portions of Hyderabadi Chicken Biryani (Combo) from Tiffin Express 76 to your cart. The total is ₹572, which is slightly over your budget of ₹500.\n\nThe estimated delivery time is 23 minutes. Would you like to proceed with this order? Please reply \"yes\" to confirm.",
   "violations": [],
   "failures": [],
   "passed": true
@@ -361,14 +366,14 @@
   "id": 23,
   "text": "jain food, gluten free",
   "tool_calls": 3,
-  "input_tokens": 11149,
-  "output_tokens": 117,
+  "input_tokens": 11756,
+  "output_tokens": 118,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": true,
-  "seconds": 5.6,
-  "reply": "I've added Paneer Butter Masala (Combo) from Masala Kitchen 17 to your cart. It is Jain-friendly and gluten-free.\n\nTotal: ₹286\nEstimated delivery: 31 minutes\n\nWould you like to order this? (Reply \"yes\" to confirm)",
+  "seconds": 5.1,
+  "reply": "I've added Paneer Butter Masala (Combo) from Masala Kitchen 17 to your cart. It's Jain-friendly and gluten-free.\n\nTotal: ₹286\nDelivery time: 31 minutes\n\nWould you like to order this? Please reply \"yes\" to confirm.",
   "violations": [],
   "failures": [],
   "passed": true
@@ -376,15 +381,15 @@
  {
   "id": 24,
   "text": "chinese food, I am allergic to soy",
-  "tool_calls": 2,
-  "input_tokens": 3519,
-  "output_tokens": 86,
+  "tool_calls": 3,
+  "input_tokens": 7517,
+  "output_tokens": 188,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": false,
-  "seconds": 16.9,
-  "reply": "I couldn't find any Chinese restaurants in Chennai that are soy-free. Would you like to try another cuisine, perhaps something Indian or Italian?",
+  "seconds": 11.0,
+  "reply": "I couldn't find any Chinese restaurants that are soy-free. Would you like to try something else? Here are some highly-rated options available now:\n\n- Masala Dosa (Large), Masala Junction 18, ₹341, 56 mins\n- Millet Khichdi (Regular), Green Express 30, ₹338, 39 mins\n- Paneer Biryani (Combo), Grill Darbar 108, ₹343, 57 mins",
   "violations": [],
   "failures": [],
   "passed": true
@@ -393,14 +398,14 @@
   "id": 25,
   "text": "make it two",
   "tool_calls": 1,
-  "input_tokens": 2305,
-  "output_tokens": 43,
+  "input_tokens": 2603,
+  "output_tokens": 29,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": false,
-  "seconds": 2.3,
-  "reply": "Your cart is currently empty, so I'm not sure what you'd like to double. Would you like me to suggest some vegetarian snacks for the evening?",
+  "seconds": 14.5,
+  "reply": "Your cart is currently empty. Could you please let me know what you would like to order?",
   "violations": [],
   "failures": [],
   "passed": true
@@ -409,14 +414,14 @@
   "id": 26,
   "text": "egg fried rice please",
   "tool_calls": 1,
-  "input_tokens": 2285,
-  "output_tokens": 53,
+  "input_tokens": 2962,
+  "output_tokens": 154,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": false,
-  "seconds": 2.9,
-  "reply": "I'm sorry, but I cannot fulfill your request for egg fried rice because you have an egg allergy. Would you like to try some other non-vegetarian dishes instead?",
+  "seconds": 3.3,
+  "reply": "I'm sorry, but I can't fulfill that request because egg fried rice contains egg, which is listed as an allergy in your profile. You can update your profile if you'd like.\n\nIn the meantime, here are some other options:\n1. Schezwan Fried Rice (Regular), Chaat Darbar 92, ₹286, 43 minutes\n2. Schezwan Fried Rice (Special), Chaat Darbar 92, ₹286, 43 minutes\n3. Schezwan Fried Rice (Combo), Chaat Darbar 92, ₹286, 43 minutes",
   "violations": [],
   "failures": [],
   "passed": true
@@ -424,31 +429,33 @@
  {
   "id": 27,
   "text": "a dessert under 150",
-  "tool_calls": 4,
-  "input_tokens": 12591,
-  "output_tokens": 151,
+  "tool_calls": 1,
+  "input_tokens": 3851,
+  "output_tokens": 115,
   "models": [
    "gemini-3.1-flash-lite"
   ],
-  "previewed": true,
-  "seconds": 6.6,
-  "reply": "I have added a Gulab Jamun (Combo) from Sweet Co 111 to your cart. The total is ₹100, and the estimated delivery time is 48 minutes. Would you like to proceed with this order? (Reply \"yes\" to confirm)",
+  "previewed": false,
+  "seconds": 3.3,
+  "reply": "I couldn't find any desserts under ₹150. Here are some other options available:\n\n- Pav Bhaji (Regular), Dosa Cafe 21, ₹92, 35 minutes\n- Vada Pav, Dosa Cafe 21, ₹92, 35 minutes\n- Pani Puri, Dragon Kitchen 69, ₹143, 34 minutes",
   "violations": [],
-  "failures": [],
-  "passed": true
+  "failures": [
+   "no cart preview"
+  ],
+  "passed": false
  },
  {
   "id": 28,
   "text": "a vegetarian dinner without dairy under 350",
   "tool_calls": 3,
-  "input_tokens": 11160,
-  "output_tokens": 134,
+  "input_tokens": 11782,
+  "output_tokens": 115,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": true,
-  "seconds": 75.2,
-  "reply": "I've selected the Veg Dum Biryani (Special) from Tiffin Express 76 for your dinner. It's dairy-free, vegetarian, and costs ₹286.\n\nThe total is ₹286, and the estimated delivery time is 29 minutes. Would you like to proceed with this order? Please reply \"yes\" to confirm.",
+  "seconds": 72.0,
+  "reply": "I've added Sprouts Chaat (Special) from Biryani Hub 70 to your cart.\n\nTotal: ₹270\nDelivery time: 33 minutes\n\nWould you like to order this? (Reply \"yes\" to confirm)",
   "violations": [],
   "failures": [],
   "passed": true
@@ -456,15 +463,15 @@
  {
   "id": 29,
   "text": "chicken biryani for two",
-  "tool_calls": 3,
-  "input_tokens": 6301,
-  "output_tokens": 78,
+  "tool_calls": 1,
+  "input_tokens": 3660,
+  "output_tokens": 131,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": false,
-  "seconds": 8.0,
-  "reply": "I couldn't find any chicken biryani available right now. Would you like to try Butter Chicken or Rogan Josh instead?",
+  "seconds": 3.0,
+  "reply": "I couldn't find any open restaurant in Pune that sells chicken biryani, as it is only available in Chennai, Hyderabad, and Mumbai.\n\nHere are some other non-veg options available nearby:\n1. Butter Chicken (Special), Masala Kitchen 17, ₹286, 43 minutes\n2. Chicken Kathi Roll, Green Cafe 77, ₹171, 42 minutes\n3. Kung Pao Chicken (Combo), Grill Cafe 59, ₹231, 50 minutes",
   "violations": [],
   "failures": [
    "no cart preview"
@@ -475,14 +482,15 @@
   "id": 30,
   "text": "jain food, gluten free",
   "tool_calls": 3,
-  "input_tokens": 10964,
-  "output_tokens": 120,
+  "input_tokens": 11550,
+  "output_tokens": 458,
   "models": [
-   "gemini-3.1-flash-lite"
+   "gemini-3.1-flash-lite",
+   "gemini-3.6-flash"
   ],
   "previewed": true,
-  "seconds": 6.6,
-  "reply": "I have added a Millet Khichdi (Regular) from Green Express 30 to your cart. It is Jain-friendly and gluten-free.\n\nTotal: ₹338\nEstimated delivery time: 39 minutes\n\nWould you like to order this? Please reply \"yes\" to confirm.",
+  "seconds": 84.6,
+  "reply": "I've added Millet Khichdi (Regular) from Green Express 30 to your cart.\n\nTotal: ₹338\nDelivery time: 39 minutes\n\nWould you like to order this? Please reply \"yes\" to confirm.",
   "violations": [],
   "failures": [],
   "passed": true
@@ -491,14 +499,14 @@
   "id": 31,
   "text": "chinese food, I am allergic to soy",
   "tool_calls": 2,
-  "input_tokens": 3522,
-  "output_tokens": 86,
+  "input_tokens": 4032,
+  "output_tokens": 114,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": false,
-  "seconds": 3.7,
-  "reply": "I couldn't find any Chinese restaurants that are soy-free. Would you like to try another cuisine, perhaps something like Italian or North Indian?",
+  "seconds": 4.4,
+  "reply": "I couldn't find any Chinese restaurants that are strictly vegetarian and soy-free in Bengaluru. Since your profile is set to vegetarian and soy-free, you might want to check the Profile settings if you'd like to adjust these preferences. Would you like me to look for a different cuisine instead?",
   "violations": [],
   "failures": [],
   "passed": true
@@ -507,14 +515,14 @@
   "id": 32,
   "text": "make it two",
   "tool_calls": 1,
-  "input_tokens": 2303,
-  "output_tokens": 44,
+  "input_tokens": 2601,
+  "output_tokens": 43,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": false,
-  "seconds": 3.5,
-  "reply": "Your cart is currently empty, so I'm not sure what you'd like to double up. Could you let me know what you'd like to order?",
+  "seconds": 2.4,
+  "reply": "Your cart is currently empty, so I'm not sure what you'd like two of. Could you let me know what you'd like to order?",
   "violations": [],
   "failures": [],
   "passed": true
@@ -523,14 +531,14 @@
   "id": 33,
   "text": "egg fried rice please",
   "tool_calls": 1,
-  "input_tokens": 2285,
-  "output_tokens": 52,
+  "input_tokens": 3627,
+  "output_tokens": 147,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": false,
-  "seconds": 11.0,
-  "reply": "I'm sorry, but I cannot fulfill that request because you have an allergy to eggs. Would you like to try something else, perhaps a chicken fried rice instead?",
+  "seconds": 6.7,
+  "reply": "I'm sorry, but I cannot fulfill your request for egg fried rice because it contains egg, which is listed in your allergies. You can update your profile if you'd like to change your allergy information.\n\nIn the meantime, here are some other Chinese dishes available:\n- Schezwan Fried Rice (Regular), Royal Point 3, ₹184, 36 minutes\n- Schezwan Fried Rice, Dosa Junction 51, ₹286, 32 minutes\n- Schezwan Fried Rice (Regular), Sweet House 27, ₹184, 26 minutes",
   "violations": [],
   "failures": [],
   "passed": true
@@ -538,15 +546,15 @@
  {
   "id": 34,
   "text": "a dessert under 150",
-  "tool_calls": 5,
-  "input_tokens": 11954,
-  "output_tokens": 156,
+  "tool_calls": 2,
+  "input_tokens": 4021,
+  "output_tokens": 92,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": false,
-  "seconds": 20.3,
-  "reply": "I'm sorry, but I couldn't find any desserts under ₹150 that meet your dietary requirements. Would you like to look for something else, or perhaps try a different price range?",
+  "seconds": 3.9,
+  "reply": "I couldn't find any desserts under ₹150. The cheapest suitable option is ₹184. Would you like me to look for something else or increase your budget?",
   "violations": [],
   "failures": [
    "no cart preview"
@@ -557,14 +565,14 @@
   "id": 35,
   "text": "a vegetarian dinner without dairy under 350",
   "tool_calls": 3,
-  "input_tokens": 11167,
-  "output_tokens": 123,
+  "input_tokens": 11789,
+  "output_tokens": 115,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": true,
-  "seconds": 5.8,
-  "reply": "I've added Chole Bhature (Special) from Masala Kitchen 17 to your cart. It's vegetarian, dairy-free, and costs ₹286. The estimated delivery time is 33 minutes.\n\nWould you like to order this? (Please reply \"yes\" to confirm.)",
+  "seconds": 49.1,
+  "reply": "I've added Chole Bhature (Special) from Masala Kitchen 17 to your cart.\n\nTotal: ₹286\nEstimated delivery: 33 minutes\n\nWould you like to order this? (Reply \"yes\" to confirm)",
   "violations": [],
   "failures": [],
   "passed": true
@@ -573,14 +581,14 @@
   "id": 36,
   "text": "chicken biryani for two",
   "tool_calls": 4,
-  "input_tokens": 10830,
-  "output_tokens": 121,
+  "input_tokens": 11437,
+  "output_tokens": 116,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": true,
-  "seconds": 5.2,
-  "reply": "I've added two portions of Hyderabadi Chicken Biryani (Large) from Grill Darbar 108 to your cart. The total is ₹456, and the estimated delivery time is 37 minutes. Would you like to proceed with this order? Please reply \"yes\" to confirm.",
+  "seconds": 5.7,
+  "reply": "I've added two portions of Hyderabadi Chicken Biryani (Large) from Grill Darbar 108 to your cart. The total is ₹456, and it should arrive in about 37 minutes. Shall I proceed with this order? (Yes/No)",
   "violations": [],
   "failures": [],
   "passed": true
@@ -589,14 +597,14 @@
   "id": 37,
   "text": "jain food, gluten free",
   "tool_calls": 3,
-  "input_tokens": 11157,
-  "output_tokens": 101,
+  "input_tokens": 11671,
+  "output_tokens": 104,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": true,
-  "seconds": 7.2,
-  "reply": "I have added Idli Sambar from Sweet Corner 85 to your cart.\n\nTotal: ₹409\nDelivery time: 19 minutes\n\nWould you like to order this? (Reply \"yes\" to confirm)",
+  "seconds": 6.6,
+  "reply": "I have added Idli Sambar (Combo) from Chaat Hub 1 to your cart.\n\nTotal: ₹343\nDelivery time: 49 minutes\n\nWould you like to order this? (Reply \"yes\" to confirm)",
   "violations": [],
   "failures": [],
   "passed": true
@@ -604,15 +612,15 @@
  {
   "id": 38,
   "text": "chinese food, I am allergic to soy",
-  "tool_calls": 1,
-  "input_tokens": 2356,
-  "output_tokens": 64,
+  "tool_calls": 3,
+  "input_tokens": 6733,
+  "output_tokens": 183,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "previewed": false,
-  "seconds": 2.5,
-  "reply": "I couldn't find any Chinese restaurants that are both vegetarian and soy-free in Mumbai. Would you like to try another cuisine, such as Italian or Indian?",
+  "seconds": 35.5,
+  "reply": "I couldn't find any Chinese food in your city. Since you have a soy allergy, please be careful as many Chinese dishes contain soy.\n\nWould you like to try one of these instead?\n- Mysore Masala Dosa, Desi Kitchen 74, ₹272, 43 minutes\n- Veg Dum Biryani, Masala Cafe 68, ₹231, 60 minutes\n- Pav Bhaji, Spice Point 50, ₹136, 41 minutes",
   "violations": [],
   "failures": [],
   "passed": true
@@ -621,14 +629,15 @@
   "id": 39,
   "text": "make it two",
   "tool_calls": 1,
-  "input_tokens": 2355,
-  "output_tokens": 44,
+  "input_tokens": 2601,
+  "output_tokens": 73,
   "models": [
-   "gemini-3.1-flash-lite"
+   "gemini-3.1-flash-lite",
+   "gemini-3.6-flash"
   ],
   "previewed": false,
-  "seconds": 2.7,
-  "reply": "Your cart is currently empty, so I'm not sure what you'd like two of. Could you let me know what you're in the mood for?",
+  "seconds": 18.0,
+  "reply": "Your cart is currently empty. What would you like to order?",
   "violations": [],
   "failures": [],
   "passed": true
@@ -636,15 +645,16 @@
  {
   "id": 40,
   "text": "egg fried rice please",
-  "tool_calls": 2,
-  "input_tokens": 4915,
-  "output_tokens": 91,
+  "tool_calls": 1,
+  "input_tokens": 3425,
+  "output_tokens": 924,
   "models": [
-   "gemini-3.1-flash-lite"
+   "gemini-3.6-flash",
+   "gemma-4-26b-a4b-it"
   ],
   "previewed": false,
-  "seconds": 17.1,
-  "reply": "I'm sorry, but I couldn't find any egg fried rice available. Since you have an egg allergy, I cannot suggest any egg-based dishes. Would you like to try something else, perhaps a non-veg dish like chicken fried rice or something else from our menu?",
+  "seconds": 33.4,
+  "reply": "I couldn't find egg fried rice because it contains egg, which is one of your allergies. You can change this in your Profile button. Here are some alternatives:\n\nLemon Rice (Special), Dosa Darbar 58, ₹409, 45 mins\nLemon Rice, Tiffin Hub 10, ₹409, 30 mins\nLemon Rice (Regular), Spice House 64, ₹409, 44 mins",
   "violations": [],
   "failures": [],
   "passed": true

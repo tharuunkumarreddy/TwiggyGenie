@@ -1,12 +1,18 @@
 # Architecture
 
+```mermaid
+flowchart LR
+  UI[Genie web app] -->|chat, SSE| Agent[Genie agent]
+  UI -->|browse, cart, orders| REST[REST API]
+  Agent -->|MCP with user token| MCP[MCP server /mcp]
+  Ext[Claude Desktop, Cursor, Inspector] -->|MCP with user token| MCP
+  Agent <-->|tool calling| LLM[Gemini / Gemma]
+  MCP --> S[Commerce services + guardrails]
+  REST --> S
+  S --> DB[(Postgres / SQLite)]
 ```
-Genie web app ─────────┐
-                       ├─> MCP server (/mcp) ─> Commerce services ─> Database
-External MCP clients ──┘
-```
-One FastAPI service hosts the REST API and the MCP endpoint. Guardrails live in
-the commerce services, so every client is subject to them.
+One FastAPI service hosts the web page, REST API and MCP endpoint. Guardrails live in the commerce
+services, so every client is subject to them.
 
 ## Genie agent
 A plain tool-calling loop over Gemini (no framework). It connects to the same `/mcp` server as
@@ -24,7 +30,18 @@ outside clients, in process, using the user's bearer token.
   "a veg dish for my friend" also restricts the rest of that chat until "New chat".
 
 ## Data model
-`restaurants`, `dishes`, `users`, `tokens` (hashed), `cart_items`, `previews` (confirmation ids), `orders`, `chat_states`.
+| Table | Key fields | Notes |
+|---|---|---|
+| `restaurants` | id, name, city, cuisine, lat, lng, is_open, description | description is untrusted and never returned |
+| `dishes` | id, restaurant_id, name, veg_type, jain_friendly, allergens, price, prep_minutes | |
+| `users` | id, email, password_hash (scrypt), diet, allergens, city, address, budget | |
+| `tokens` | token_hash, user_id | only SHA-256 hashes are stored |
+| `cart_items` | user_id, dish_id, quantity | one restaurant per cart |
+| `previews` | id, user_id, cart_hash, expires_at, used | confirmation ids |
+| `orders` | id, user_id, restaurant_id, items, total, address, placed_at, cancelled | status is derived from placed_at |
+| `chat_states` | user_id, state | conversation history and limits stated in chat |
+
+Every cart, preview, order and chat row belongs to one user, and every query filters by it.
 
 ## Ordering safety
 - A confirmation id is bound to one user and a hash of the cart, prices and address. It expires
